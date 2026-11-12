@@ -9,6 +9,7 @@ Frontend for **Research Resource Manager** – booking the USV laboratories
 - [Next.js 16](https://nextjs.org/) (App Router, Turbopack, React Compiler) + React 19
 - [Tailwind CSS 4](https://tailwindcss.com/)
 - [shadcn/ui](https://ui.shadcn.com/) (`base-nova` style, built on [Base UI](https://base-ui.com/)) + [lucide](https://lucide.dev/) icons
+- [TanStack Query](https://tanstack.com/query) for server data, [Zustand](https://zustand.docs.pmnd.rs/) for client state (login session)
 - TypeScript, ESLint, [pnpm](https://pnpm.io/)
 
 ## Getting started
@@ -21,7 +22,9 @@ cp .env.example .env.local      # API URL of the backend
 pnpm dev                        # http://localhost:3000
 ```
 
-The backend must be running on `http://localhost:8000` (see its README).
+The backend must be running on `http://localhost:8000` (see its README). Until
+the laboratories endpoints (KAN-61) are merged into the backend's `main`, run it
+from the `KAN-61-laboratories-crud` branch.
 
 | Command             | What it does                            |
 | ------------------- | --------------------------------------- |
@@ -38,16 +41,43 @@ The backend must be running on `http://localhost:8000` (see its README).
 | --------------------- | ------------------------------ | --------------------------- |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8000/api/v1` | Base URL of the backend API |
 
+## Logging in (development)
+
+"Sign in with Google" is not wired yet. Log in with a username (or e-mail) and
+password instead; every account created by the backend seed script
+(`uv run python -m scripts.seed --reset`) uses the password `parola-dev-123`:
+
+| Account             | Role          |
+| ------------------- | ------------- |
+| `mihai.rusu`        | Student       |
+| `andrei.ionescu`    | Profesor      |
+| `admin.laboratoare` | Administrator |
+
+The session (access + refresh token) is kept in `localStorage`; an expired
+access token is refreshed automatically through `POST /auth/refresh`.
+
+## Pages
+
+| Route    | Prototype screen        | Notes                                    |
+| -------- | ----------------------- | ---------------------------------------- |
+| `/`      | 00 Landing              | public                                   |
+| `/login` | 01 Autentificare        | username/password; Google button pending |
+| `/labs`  | 02 Lista laboratoarelor | needs login; search + pagination         |
+
 ## Project structure
 
 ```
 src/
   app/                # routes (App Router): one folder per page, layout.tsx, globals.css
-  components/
+  components/         # page components (app-header, laboratory-card, login-form…)
     ui/               # shadcn components – added with `pnpm dlx shadcn@latest add <name>`
-  lib/                # helpers (utils.ts exports `cn`)
+  lib/                # api.ts (fetch + token refresh), auth.ts, types.ts, utils.ts (`cn`)
+  stores/             # Zustand stores (auth-store.ts: login session)
 public/               # static files
 ```
+
+- Server data (laboratories, reservations…): TanStack Query hooks calling `apiFetch` from `src/lib/api.ts`.
+- Client-only state shared between components (session, later filters/UI): a Zustand store in `src/stores/`.
 
 Add shadcn components through the CLI instead of writing them by hand; edit the
 generated files only when a design change requires it.

@@ -21,8 +21,13 @@ UI primitives, lucide icons), pnpm. Backend: FastAPI at `NEXT_PUBLIC_API_URL`
 - Add shadcn components with `pnpm dlx shadcn@latest add <name>`; they land in
   `src/components/ui/`. `cn` comes from the `cn` package (re-exported by
   `src/lib/utils.ts`).
-- Style with Tailwind classes and the theme tokens in `src/app/globals.css`;
-  no hard-coded colors.
+- Style with Tailwind classes and the theme tokens in `src/app/globals.css`
+  (prototype palette: `bg-background` cream, `bg-ink`, `bg-brand` red,
+  `heading-display` / `eyebrow` utilities); no hard-coded colors in pages.
+  Design reference: the prototype SVGs in `../design/prototip/`.
+- Server data via TanStack Query + `apiFetch` (`src/lib/api.ts`, handles the
+  bearer token and refresh); shared client state in Zustand stores
+  (`src/stores/`). Pages that need login call `useRequireAuth()`.
 - Code and identifiers in English; user-facing text in Romanian (`lang="ro"`).
 - Coding style: Google TypeScript Style Guide, enforced with `pnpm lint`;
   formatting by Prettier (+ Tailwind class sorting) via `pnpm format`.
