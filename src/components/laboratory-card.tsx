@@ -1,6 +1,16 @@
 import { ChevronRight } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import type { Laboratory } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 // Header gradients from the prototype cards; picked per building so all labs
 // in the same building share a color.
@@ -44,9 +54,12 @@ function Monitor() {
 
 export function LaboratoryCard({ laboratory }: { laboratory: Laboratory }) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-black/5">
+    <Card className="pt-0 shadow-sm [--card-spacing:--spacing(5)]">
       <div
-        className={`relative h-32 bg-linear-to-br ${gradientFor(laboratory.building)}`}
+        className={cn(
+          "relative h-32 bg-linear-to-br",
+          gradientFor(laboratory.building),
+        )}
       >
         <p className="absolute top-3 right-5 heading-display text-5xl text-white">
           {laboratory.code}
@@ -60,30 +73,33 @@ export function LaboratoryCard({ laboratory }: { laboratory: Laboratory }) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 p-5">
+      <CardHeader>
         <p className="eyebrow">
           {laboratory.code} · {laboratory.building}
         </p>
-        <div className="flex items-start justify-between gap-4">
-          <h2 className="heading-display text-xl leading-tight">
-            {laboratory.name}
-          </h2>
-          <span
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-ink-foreground opacity-40"
-            title="Detaliile laboratorului vor fi disponibile în curând"
-            aria-hidden
-          >
-            <ChevronRight className="size-5" />
-          </span>
-        </div>
-        <p className="text-sm text-muted-foreground">
+        <CardTitle className="heading-display text-xl leading-tight font-black">
+          <h2>{laboratory.name}</h2>
+        </CardTitle>
+        <CardDescription>
           {laboratory.capacity} locuri · Program {hhmm(laboratory.open_time)} –{" "}
           {hhmm(laboratory.close_time)}
-        </p>
-        {laboratory.description && (
-          <p className="mt-3 line-clamp-2 text-sm">{laboratory.description}</p>
-        )}
-      </div>
-    </article>
+        </CardDescription>
+        <CardAction>
+          <Button
+            size="icon-pill"
+            disabled
+            aria-label={`Detalii ${laboratory.code} (în curând)`}
+            title="Detaliile laboratorului vor fi disponibile în curând"
+          >
+            <ChevronRight />
+          </Button>
+        </CardAction>
+      </CardHeader>
+      {laboratory.description && (
+        <CardContent>
+          <p className="line-clamp-2">{laboratory.description}</p>
+        </CardContent>
+      )}
+    </Card>
   );
 }

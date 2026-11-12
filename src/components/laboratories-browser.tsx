@@ -1,16 +1,21 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { AppHeader } from "@/components/app-header";
 import { LaboratoryCard } from "@/components/laboratory-card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { LoadError, NoResults, PageNav } from "@/components/list-states";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRequireAuth } from "@/lib/auth";
 import { fetchLaboratories, laboratoriesKey } from "@/lib/laboratories";
+import { cn } from "@/lib/utils";
 
 function useDebouncedValue<T>(value: T, delayMs: number) {
   const [debounced, setDebounced] = useState(value);
@@ -52,12 +57,11 @@ export function LaboratoriesBrowser() {
           Alege un laborator
         </h1>
 
-        <div className="relative mt-6 max-w-md">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
+        <InputGroup className="mt-6 h-12 max-w-md rounded-full bg-card">
+          <InputGroupAddon className="pl-4">
+            <Search />
+          </InputGroupAddon>
+          <InputGroupInput
             type="search"
             value={searchInput}
             onChange={(event) => {
@@ -66,9 +70,8 @@ export function LaboratoriesBrowser() {
             }}
             placeholder="Caută după nume sau sală…"
             aria-label="Caută laboratoare"
-            className="h-12 rounded-full bg-card pl-13 text-base"
           />
-        </div>
+        </InputGroup>
 
         <div className="mt-6">
           {isPending ? (
@@ -78,28 +81,22 @@ export function LaboratoriesBrowser() {
               ))}
             </div>
           ) : isError ? (
-            <div
-              role="alert"
-              className="flex flex-col items-start gap-4 rounded-xl bg-card p-8"
-            >
-              <p className="font-semibold">
-                Nu am putut încărca laboratoarele.
-              </p>
-              <p className="text-sm text-muted-foreground">{error.message}</p>
-              <Button size="pill-sm" onClick={() => refetch()}>
-                Reîncearcă
-              </Button>
-            </div>
+            <LoadError
+              title="Nu am putut încărca laboratoarele."
+              message={error.message}
+              onRetry={() => refetch()}
+            />
           ) : data.items.length === 0 ? (
-            <div className="rounded-xl bg-card p-8 text-center">
-              <p className="font-semibold">Niciun laborator găsit</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Încearcă alt nume sau cod de sală.
-              </p>
-            </div>
+            <NoResults
+              title="Niciun laborator găsit"
+              description="Încearcă alt nume sau cod de sală."
+            />
           ) : (
             <div
-              className={`grid gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${isPlaceholderData ? "opacity-60" : ""}`}
+              className={cn(
+                "grid gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3",
+                isPlaceholderData && "opacity-60",
+              )}
             >
               {data.items.map((laboratory) => (
                 <LaboratoryCard key={laboratory.id} laboratory={laboratory} />
@@ -109,32 +106,7 @@ export function LaboratoriesBrowser() {
         </div>
 
         {data && data.pages > 1 && (
-          <nav
-            aria-label="Pagini"
-            className="mt-8 flex items-center justify-center gap-4"
-          >
-            <Button
-              variant="outline-ink"
-              size="icon-pill"
-              onClick={() => setPage((current) => current - 1)}
-              disabled={page <= 1}
-              aria-label="Pagina anterioară"
-            >
-              <ChevronLeft />
-            </Button>
-            <span className="text-sm font-semibold">
-              Pagina {data.page} din {data.pages}
-            </span>
-            <Button
-              variant="outline-ink"
-              size="icon-pill"
-              onClick={() => setPage((current) => current + 1)}
-              disabled={page >= data.pages}
-              aria-label="Pagina următoare"
-            >
-              <ChevronRight />
-            </Button>
-          </nav>
+          <PageNav page={data.page} pages={data.pages} onPageChange={setPage} />
         )}
       </main>
     </>

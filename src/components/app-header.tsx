@@ -1,11 +1,21 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { ChevronDown, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Logo } from "@/components/logo";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { logout, ROLE_LABELS } from "@/lib/auth";
 import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -77,27 +87,49 @@ export function AppHeader({ user, active }: { user: User; active: string }) {
             ),
           )}
         </nav>
-        <div className="ml-auto flex items-center gap-3 md:ml-0">
-          <span className="flex size-10 items-center justify-center rounded-full bg-brand text-sm font-black">
-            {initials(user)}
-          </span>
-          <div className="hidden leading-tight sm:block">
-            <p className="text-sm font-bold">
-              {user.display_name ?? user.username}
-            </p>
-            <p className="text-xs text-white/60">{ROLE_LABELS[user.role]}</p>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            onClick={handleLogout}
-            aria-label="Ieși din cont"
-            title="Ieși din cont"
-            className="ml-1 rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+        {/* user menu (prototype: avatar + name + role + chevron) */}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                className="ml-auto h-auto gap-3 rounded-full py-1.5 pr-3 pl-1.5 text-left text-white hover:bg-white/10 hover:text-white aria-expanded:bg-white/10 aria-expanded:text-white md:ml-0"
+              />
+            }
           >
-            <LogOut />
-          </Button>
-        </div>
+            <Avatar size="lg">
+              <AvatarFallback className="bg-brand font-black text-brand-foreground">
+                {initials(user)}
+              </AvatarFallback>
+            </Avatar>
+            <span className="hidden flex-col leading-tight sm:flex">
+              <span className="font-bold">
+                {user.display_name ?? user.username}
+              </span>
+              <span className="text-xs font-normal text-white/60">
+                {ROLE_LABELS[user.role]}
+              </span>
+            </span>
+            <ChevronDown data-icon="inline-end" className="text-white/60" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-56">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>
+                <span className="block font-semibold text-foreground">
+                  {user.display_name ?? user.username}
+                </span>
+                <span className="block font-normal">{user.email}</span>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem variant="destructive" onClick={handleLogout}>
+                <LogOut />
+                Ieși din cont
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   );

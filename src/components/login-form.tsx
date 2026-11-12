@@ -1,15 +1,25 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldSeparator,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 import { login } from "@/lib/auth";
 import { useAuthHydrated, useAuthStore } from "@/stores/auth-store";
 
-const inputClass = "h-12 rounded-full bg-card px-5 text-base";
+const inputClass = "h-12 rounded-full bg-card px-5";
 
 export function LoginForm() {
   const router = useRouter();
@@ -54,70 +64,69 @@ export function LoginForm() {
         stabilit automat.
       </p>
 
-      <Button
-        size="pill"
-        className="mt-8 h-auto min-h-12 w-full py-3 whitespace-normal"
-        disabled
-        title="Autentificarea cu Google va fi disponibilă în curând"
-      >
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-black text-brand">
-          G
-        </span>
-        Continuă cu contul Google USV
-        <span className="hidden shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[0.6rem] sm:inline">
-          În curând
-        </span>
-      </Button>
-      <p className="mt-3 text-xs text-muted-foreground">
-        Sunt acceptate doar adresele @student.usv.ro și adresele cadrelor
-        didactice USV.
-      </p>
+      <form onSubmit={handleSubmit} noValidate className="mt-8">
+        <FieldGroup>
+          <Field>
+            <Button
+              type="button"
+              size="pill"
+              className="h-auto min-h-12 w-full py-3 whitespace-normal"
+              disabled
+              title="Autentificarea cu Google va fi disponibilă în curând"
+            >
+              Continuă cu contul Google USV
+              <Badge
+                variant="secondary"
+                className="hidden bg-white/20 text-white sm:inline-flex"
+              >
+                În curând
+              </Badge>
+            </Button>
+            <FieldDescription>
+              Sunt acceptate doar adresele @student.usv.ro și adresele cadrelor
+              didactice USV.
+            </FieldDescription>
+          </Field>
 
-      <div className="my-8 flex items-center gap-4 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-        <span className="h-px flex-1 bg-border" />
-        sau cu utilizator și parolă
-        <span className="h-px flex-1 bg-border" />
-      </div>
+          <FieldSeparator>sau cu utilizator și parolă</FieldSeparator>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="identifier">Utilizator sau e-mail</Label>
-          <Input
-            id="identifier"
-            name="identifier"
-            autoComplete="username"
-            required
-            placeholder="ex. mihai.rusu"
-            className={inputClass}
-          />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="password">Parolă</Label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            className={inputClass}
-          />
-        </div>
+          <Field data-invalid={error ? true : undefined}>
+            <FieldLabel htmlFor="identifier">Utilizator sau e-mail</FieldLabel>
+            <Input
+              id="identifier"
+              name="identifier"
+              autoComplete="username"
+              required
+              placeholder="ex. mihai.rusu"
+              aria-invalid={error ? true : undefined}
+              className={inputClass}
+            />
+          </Field>
+          <Field data-invalid={error ? true : undefined}>
+            <FieldLabel htmlFor="password">Parolă</FieldLabel>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              aria-invalid={error ? true : undefined}
+              className={inputClass}
+            />
+          </Field>
 
-        {error && (
-          <p role="alert" className="text-sm font-medium text-destructive">
-            {error}
-          </p>
-        )}
+          {error && (
+            <Alert variant="destructive">
+              <CircleAlert />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
 
-        <Button
-          type="submit"
-          variant="brand"
-          size="pill"
-          className="mt-2"
-          disabled={pending}
-        >
-          {pending ? "Se conectează…" : "Intră în cont"}
-        </Button>
+          <Button type="submit" variant="brand" size="pill" disabled={pending}>
+            {pending && <Spinner data-icon="inline-start" />}
+            {pending ? "Se conectează…" : "Intră în cont"}
+          </Button>
+        </FieldGroup>
       </form>
     </div>
   );

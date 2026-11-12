@@ -18,9 +18,16 @@ UI primitives, lucide icons), pnpm. Backend: FastAPI at `NEXT_PUBLIC_API_URL`
 ## Conventions
 
 - Use **pnpm** (`pnpm add`, `pnpm dlx`), never npm or yarn.
-- Add shadcn components with `pnpm dlx shadcn@latest add <name>`; they land in
-  `src/components/ui/`. `cn` comes from the `cn` package (re-exported by
-  `src/lib/utils.ts`).
+- **UI is built only from shadcn components** (`src/components/ui/`): Button,
+  Input/Textarea/Select, Field/FieldGroup for forms, InputGroup for inputs with
+  icons, Dialog (desktop) / Drawer (mobile) for forms, AlertDialog for
+  confirmations, DropdownMenu for menus, Card, Table, Badge, Avatar, Alert,
+  Empty, Skeleton, Spinner, Pagination, Separator. No native `<select>`,
+  `<table>`, `<datalist>` or hand-styled badges/alerts. If something is
+  missing, add it with `pnpm dlx shadcn@latest add <name>` (answer "no" to
+  overwriting `button.tsx`, which has the prototype variants). Shared list
+  states live in `src/components/list-states.tsx`. `cn` comes from the `cn`
+  package (re-exported by `src/lib/utils.ts`).
 - Style with Tailwind classes and the theme tokens in `src/app/globals.css`
   (prototype palette: `bg-background` cream, `bg-ink`, `bg-brand` red,
   `heading-display` / `eyebrow` utilities); no hard-coded colors in pages.

@@ -1,14 +1,17 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { CircleAlert, Plus, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { AppHeader } from "@/components/app-header";
 import { LaboratoryFormDialog } from "@/components/laboratory-form-dialog";
+import { LoadError, NoResults } from "@/components/list-states";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -16,8 +19,33 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useRequireAuth } from "@/lib/auth";
 import {
   deactivateLaboratory,
@@ -27,15 +55,6 @@ import {
 import type { Laboratory } from "@/lib/types";
 
 const hhmm = (time: string) => time.slice(0, 5);
-
-function ActiveBadge() {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">
-      <span className="size-1.5 rounded-full bg-success" />
-      Activ
-    </span>
-  );
-}
 
 function RowActions({
   onEdit,
@@ -49,12 +68,7 @@ function RowActions({
       <Button variant="outline-ink" size="pill-sm" onClick={onEdit}>
         Editează
       </Button>
-      <Button
-        variant="destructive"
-        size="pill-sm"
-        className="bg-brand/15 text-brand hover:bg-brand/25"
-        onClick={onDeactivate}
-      >
+      <Button variant="destructive" size="pill-sm" onClick={onDeactivate}>
         Dezactivează
       </Button>
     </div>
@@ -95,22 +109,27 @@ export function AdminLaboratories() {
       <>
         <AppHeader user={user} active="/admin/labs" />
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-12 sm:px-10">
-          <p className="eyebrow">Acces restricționat</p>
-          <h1 className="mt-2 heading-display text-4xl">
-            Doar pentru administratori
-          </h1>
-          <p className="mt-4 text-muted-foreground">
-            Administrarea laboratoarelor este disponibilă doar conturilor de
-            administrator.
-          </p>
-          <Button
-            className="mt-6"
-            size="pill"
-            render={<Link href="/labs" />}
-            nativeButton={false}
-          >
-            Înapoi la laboratoare
-          </Button>
+          <Empty className="rounded-xl bg-card">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <ShieldAlert />
+              </EmptyMedia>
+              <EmptyTitle>Doar pentru administratori</EmptyTitle>
+              <EmptyDescription>
+                Administrarea laboratoarelor este disponibilă doar conturilor de
+                administrator.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button
+                size="pill-sm"
+                render={<Link href="/labs" />}
+                nativeButton={false}
+              >
+                Înapoi la laboratoare
+              </Button>
+            </EmptyContent>
+          </Empty>
         </main>
       </>
     );
@@ -151,7 +170,8 @@ export function AdminLaboratories() {
             </p>
           </div>
           <Button variant="brand" size="pill" onClick={openAdd}>
-            <Plus /> Adaugă laborator
+            <Plus data-icon="inline-start" />
+            Adaugă laborator
           </Button>
         </div>
 
@@ -159,102 +179,89 @@ export function AdminLaboratories() {
           {isPending ? (
             <Skeleton className="h-96 rounded-xl bg-card" />
           ) : isError ? (
-            <div
-              role="alert"
-              className="flex flex-col items-start gap-4 rounded-xl bg-card p-8"
-            >
-              <p className="font-semibold">
-                Nu am putut încărca laboratoarele.
-              </p>
-              <p className="text-sm text-muted-foreground">{error.message}</p>
-              <Button size="pill-sm" onClick={() => refetch()}>
-                Reîncearcă
-              </Button>
-            </div>
+            <LoadError
+              title="Nu am putut încărca laboratoarele."
+              message={error.message}
+              onRetry={() => refetch()}
+            />
           ) : laboratories.length === 0 ? (
-            <div className="rounded-xl bg-card p-8 text-center">
-              <p className="font-semibold">Niciun laborator activ</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Adaugă primul laborator cu butonul de mai sus.
-              </p>
-            </div>
+            <NoResults
+              title="Niciun laborator activ"
+              description="Adaugă primul laborator cu butonul de mai sus."
+            />
           ) : (
             <>
               {/* desktop: table */}
-              <div className="hidden overflow-x-auto rounded-xl bg-card px-6 py-2 md:block">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b-2 border-foreground text-xs font-bold tracking-[0.12em] text-muted-foreground uppercase">
-                      <th className="py-4 pr-4 font-bold">Laborator</th>
-                      <th className="py-4 pr-4 font-bold">Clădire · Sală</th>
-                      <th className="py-4 pr-4 font-bold">Capacitate</th>
-                      <th className="py-4 pr-4 font-bold">Program</th>
-                      <th className="py-4 pr-4 font-bold">Status</th>
-                      <th className="py-4 font-bold">Acțiuni</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <Card className="hidden px-6 py-2 md:flex">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-b-2 border-foreground hover:bg-transparent">
+                      <TableHead>Laborator</TableHead>
+                      <TableHead>Clădire · Sală</TableHead>
+                      <TableHead>Capacitate</TableHead>
+                      <TableHead>Program</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Acțiuni</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {laboratories.map((laboratory) => (
-                      <tr
-                        key={laboratory.id}
-                        className="border-b border-border last:border-0"
-                      >
-                        <td className="py-5 pr-4">
+                      <TableRow key={laboratory.id}>
+                        <TableCell className="py-4">
                           <p className="font-bold">{laboratory.code}</p>
                           <p className="text-muted-foreground">
                             {laboratory.name}
                           </p>
-                        </td>
-                        <td className="py-5 pr-4">
+                        </TableCell>
+                        <TableCell>
                           <p className="font-bold">{laboratory.building}</p>
                           <p className="text-muted-foreground">
                             Sala {laboratory.room}
                           </p>
-                        </td>
-                        <td className="py-5 pr-4">
-                          {laboratory.capacity} locuri
-                        </td>
-                        <td className="py-5 pr-4">
+                        </TableCell>
+                        <TableCell>{laboratory.capacity} locuri</TableCell>
+                        <TableCell>
                           {hhmm(laboratory.open_time)} –{" "}
                           {hhmm(laboratory.close_time)}
-                        </td>
-                        <td className="py-5 pr-4">
-                          <ActiveBadge />
-                        </td>
-                        <td className="py-5">
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="success">Activ</Badge>
+                        </TableCell>
+                        <TableCell>
                           <RowActions
                             onEdit={() => openEdit(laboratory)}
                             onDeactivate={() => askDeactivate(laboratory)}
                           />
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableBody>
+                </Table>
+              </Card>
 
               {/* mobile: cards (prototype 10m) */}
               <ul className="flex flex-col gap-3 md:hidden">
                 {laboratories.map((laboratory) => (
-                  <li
-                    key={laboratory.id}
-                    className="flex flex-col gap-3 rounded-xl bg-card p-4"
-                  >
-                    <div>
-                      <p className="font-black uppercase">
-                        {laboratory.code} – {laboratory.name}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {laboratory.building} · sala {laboratory.room} ·{" "}
-                        {laboratory.capacity} locuri ·{" "}
-                        {hhmm(laboratory.open_time)} –{" "}
-                        {hhmm(laboratory.close_time)}
-                      </p>
-                    </div>
-                    <RowActions
-                      onEdit={() => openEdit(laboratory)}
-                      onDeactivate={() => askDeactivate(laboratory)}
-                    />
+                  <li key={laboratory.id}>
+                    <Card size="sm">
+                      <CardHeader>
+                        <CardTitle className="font-black uppercase">
+                          {laboratory.code} – {laboratory.name}
+                        </CardTitle>
+                        <CardDescription>
+                          {laboratory.building} · sala {laboratory.room} ·{" "}
+                          {laboratory.capacity} locuri ·{" "}
+                          {hhmm(laboratory.open_time)} –{" "}
+                          {hhmm(laboratory.close_time)}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardFooter className="pb-3">
+                        <RowActions
+                          onEdit={() => openEdit(laboratory)}
+                          onDeactivate={() => askDeactivate(laboratory)}
+                        />
+                      </CardFooter>
+                    </Card>
                   </li>
                 ))}
               </ul>
@@ -287,22 +294,24 @@ export function AdminLaboratories() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           {deactivate.isError && (
-            <p role="alert" className="text-sm font-medium text-destructive">
-              {deactivate.error.message}
-            </p>
+            <Alert variant="destructive">
+              <CircleAlert />
+              <AlertDescription>{deactivate.error.message}</AlertDescription>
+            </Alert>
           )}
           <AlertDialogFooter>
             <AlertDialogCancel variant="outline-ink" size="pill-sm">
               Renunță
             </AlertDialogCancel>
-            <Button
+            <AlertDialogAction
               variant="brand"
               size="pill-sm"
               disabled={deactivate.isPending}
               onClick={() => toDeactivate && deactivate.mutate(toDeactivate)}
             >
+              {deactivate.isPending && <Spinner data-icon="inline-start" />}
               {deactivate.isPending ? "Se dezactivează…" : "Dezactivează"}
-            </Button>
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
