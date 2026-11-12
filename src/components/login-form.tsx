@@ -14,6 +14,7 @@ import {
   FieldLabel,
   FieldSeparator,
 } from "@/components/ui/field";
+import { PasswordInput } from "@/components/password-input";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { login } from "@/lib/auth";
@@ -25,6 +26,7 @@ export function LoginForm() {
   const router = useRouter();
   const hydrated = useAuthHydrated();
   const hasSession = useAuthStore((state) => state.session !== null);
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -40,13 +42,11 @@ export function LoginForm() {
     setError(null);
     setPending(true);
     try {
-      await login(
-        String(form.get("identifier")).trim(),
-        String(form.get("password")),
-      );
+      await login(String(form.get("identifier")).trim(), password);
       // Next keeps this page's state when navigating back to /login (after
       // logout), so leave the form clean instead of stuck on "Se conectează…"
       formElement.reset();
+      setPassword("");
       router.replace("/labs");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Autentificarea a eșuat.");
@@ -104,14 +104,16 @@ export function LoginForm() {
           </Field>
           <Field data-invalid={error ? true : undefined}>
             <FieldLabel htmlFor="password">Parolă</FieldLabel>
-            <Input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
+              value={password}
+              onValueChange={setPassword}
+              showRequirements
               aria-invalid={error ? true : undefined}
-              className={inputClass}
+              groupClassName="h-12 rounded-full bg-card pl-3"
             />
           </Field>
 
