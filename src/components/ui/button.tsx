@@ -17,6 +17,11 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
+        // prototype: red pill buttons ("INTRĂ ÎN CONT", "CONTINUĂ CU CONTUL USV")
+        brand: "bg-brand text-brand-foreground hover:bg-brand/90",
+        // prototype: outlined pill on cream ("VEZI LABORATOARELE")
+        "outline-ink":
+          "border-2 border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background",
       },
       size: {
         default:
@@ -30,6 +35,12 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
+        // prototype: uppercase, heavy, fully rounded
+        pill: "h-12 gap-2 rounded-full px-6 text-xs font-black tracking-wider uppercase",
+        "pill-sm":
+          "h-9 gap-1.5 rounded-full px-4 text-[0.7rem] font-black tracking-wider uppercase",
+        "icon-pill":
+          "size-11 rounded-full [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {
