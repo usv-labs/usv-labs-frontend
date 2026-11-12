@@ -45,7 +45,7 @@ from the `KAN-61-laboratories-crud` branch.
 
 "Sign in with Google" is not wired yet. Log in with a username (or e-mail) and
 password instead; every account created by the backend seed script
-(`uv run python -m scripts.seed --reset`) uses the password `parola-dev-123`:
+(`uv run python -m scripts.seed --reset`) uses the password `Test123!` (full list in `../ACCOUNTS.md`):
 
 | Account             | Role          |
 | ------------------- | ------------- |
