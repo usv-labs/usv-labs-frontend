@@ -7,3 +7,31 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Project
+
+Frontend of **Research Resource Manager** (USV lab booking), Echipa 4 | 3144a.
+Next.js 16 App Router + React 19, Tailwind CSS 4, shadcn/ui (`base-nova`, Base
+UI primitives, lucide icons), pnpm. Backend: FastAPI at `NEXT_PUBLIC_API_URL`
+(default `http://localhost:8000/api/v1`), repo `usv-labs/usv-labs-backend`.
+
+## Conventions
+
+- Use **pnpm** (`pnpm add`, `pnpm dlx`), never npm or yarn.
+- Add shadcn components with `pnpm dlx shadcn@latest add <name>`; they land in
+  `src/components/ui/`. `cn` comes from the `cn` package (re-exported by
+  `src/lib/utils.ts`).
+- Style with Tailwind classes and the theme tokens in `src/app/globals.css`;
+  no hard-coded colors.
+- Code and identifiers in English; user-facing text in Romanian (`lang="ro"`).
+- Coding style: Google TypeScript Style Guide, enforced with `pnpm lint`.
+  `pnpm build` must pass (it also type-checks).
+
+## Git
+
+- Commit messages follow Conventional Commits: `<type>(<scope>): <description>`,
+  types `feat` / `fix` / `style` / `refactor` / `docs` / `chore`, description in
+  English, imperative, lowercase, no trailing period. Details in README → Git workflow.
+- Branches are named after the Jira task: `<JIRA-KEY>-<short-description>`.
+- Never add `Co-Authored-By: Claude ...` or any other AI attribution line to
+  commit messages or pull request descriptions.

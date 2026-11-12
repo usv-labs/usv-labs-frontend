@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# usv-labs-frontend
 
-## Getting Started
+Frontend for **Research Resource Manager** – booking the USV laboratories
+(Echipa 4 | 3144a). The backend lives in
+[usv-labs/usv-labs-backend](https://github.com/usv-labs/usv-labs-backend).
 
-First, run the development server:
+## Stack
+
+- [Next.js 16](https://nextjs.org/) (App Router, Turbopack, React Compiler) + React 19
+- [Tailwind CSS 4](https://tailwindcss.com/)
+- [shadcn/ui](https://ui.shadcn.com/) (`base-nova` style, built on [Base UI](https://base-ui.com/)) + [lucide](https://lucide.dev/) icons
+- TypeScript, ESLint, [pnpm](https://pnpm.io/)
+
+## Getting started
+
+Prerequisites: Node.js 20+ and pnpm (`corepack enable` picks the version from `package.json`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env.local      # API URL of the backend
+pnpm dev                        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The backend must be running on `http://localhost:8000` (see its README).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+|---|---|
+| `pnpm dev` | development server with hot reload |
+| `pnpm build` | production build (also type-checks) |
+| `pnpm start` | serve the production build |
+| `pnpm lint` | ESLint |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment variables
 
-## Learn More
+| Variable | Example | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000/api/v1` | Base URL of the backend API |
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+  app/                # routes (App Router): one folder per page, layout.tsx, globals.css
+  components/
+    ui/               # shadcn components – added with `pnpm dlx shadcn@latest add <name>`
+  lib/                # helpers (utils.ts exports `cn`)
+public/               # static files
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Add shadcn components through the CLI instead of writing them by hand; edit the
+generated files only when a design change requires it.
 
-## Deploy on Vercel
+## Coding style
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+[Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html),
+checked with ESLint (`eslint-config-next`). Run `pnpm lint` before pushing.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Components in `PascalCase`, functions and variables in `camelCase`, file
+  names in `kebab-case` (as shadcn generates them).
+- Code and identifiers in English; text shown to users in Romanian.
+- Style with Tailwind classes and the theme variables from `globals.css`
+  (`bg-background`, `text-muted-foreground`…), not hard-coded colors.
+
+## Git workflow
+
+- **Branches** are named after the Jira task: `<JIRA-KEY>-<short-description>`,
+  e.g. `KAN-51-laboratories-page`. Branch off an up-to-date `main`, open a pull
+  request, get a review from a teammate, then merge.
+- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+
+  ```
+  <type>(<optional scope>): <short description>
+  ```
+
+  | Type | Use for |
+  |---|---|
+  | `feat` | a new page, component or feature |
+  | `fix` | a bug fix |
+  | `style` | visual / styling changes only |
+  | `refactor` | code change that neither fixes a bug nor adds a feature |
+  | `docs` | README / documentation only |
+  | `chore` | dependencies, config, tooling |
+
+  Scope is the page or area when it helps (`laboratories`, `auth`, `ui`).
+  Description in English, imperative, lowercase, no trailing period:
+
+  ```
+  feat(laboratories): add laboratories list page
+  style(ui): match button colors to the prototype
+  chore: add shadcn card component
+  ```
