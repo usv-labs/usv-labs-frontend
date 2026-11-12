@@ -24,8 +24,11 @@ UI primitives, lucide icons), pnpm. Backend: FastAPI at `NEXT_PUBLIC_API_URL`
 - Style with Tailwind classes and the theme tokens in `src/app/globals.css`;
   no hard-coded colors.
 - Code and identifiers in English; user-facing text in Romanian (`lang="ro"`).
-- Coding style: Google TypeScript Style Guide, enforced with `pnpm lint`.
+- Coding style: Google TypeScript Style Guide, enforced with `pnpm lint`;
+  formatting by Prettier (+ Tailwind class sorting) via `pnpm format`.
   `pnpm build` must pass (it also type-checks).
+- A husky pre-commit hook runs lint-staged (`eslint --fix` + `prettier --write`
+  on staged files). Never bypass it with `--no-verify`.
 
 ## Git
 

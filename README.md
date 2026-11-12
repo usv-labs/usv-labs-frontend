@@ -23,17 +23,19 @@ pnpm dev                        # http://localhost:3000
 
 The backend must be running on `http://localhost:8000` (see its README).
 
-| Command | What it does |
-|---|---|
-| `pnpm dev` | development server with hot reload |
-| `pnpm build` | production build (also type-checks) |
-| `pnpm start` | serve the production build |
-| `pnpm lint` | ESLint |
+| Command             | What it does                            |
+| ------------------- | --------------------------------------- |
+| `pnpm dev`          | development server with hot reload      |
+| `pnpm build`        | production build (also type-checks)     |
+| `pnpm start`        | serve the production build              |
+| `pnpm lint`         | ESLint                                  |
+| `pnpm format`       | format everything with Prettier         |
+| `pnpm format:check` | check formatting without changing files |
 
 ## Environment variables
 
-| Variable | Example | Notes |
-|---|---|---|
+| Variable              | Example                        | Notes                       |
+| --------------------- | ------------------------------ | --------------------------- |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8000/api/v1` | Base URL of the backend API |
 
 ## Project structure
@@ -53,7 +55,17 @@ generated files only when a design change requires it.
 ## Coding style
 
 [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html),
-checked with ESLint (`eslint-config-next`). Run `pnpm lint` before pushing.
+checked with ESLint (`eslint-config-next`). Formatting is done by
+[Prettier](https://prettier.io/) (default settings, which win where they differ
+from the guide, e.g. double quotes) with
+[prettier-plugin-tailwindcss](https://github.com/tailwindlabs/prettier-plugin-tailwindcss),
+which also sorts Tailwind classes.
+
+A pre-commit hook ([husky](https://typicode.github.io/husky/) +
+[lint-staged](https://github.com/lint-staged/lint-staged)) runs `eslint --fix`
+and `prettier --write` on the staged files. It is installed automatically by
+`pnpm install`; if a commit is rejected, fix the ESLint errors it prints and
+commit again.
 
 - Components in `PascalCase`, functions and variables in `camelCase`, file
   names in `kebab-case` (as shadcn generates them).
@@ -72,14 +84,14 @@ checked with ESLint (`eslint-config-next`). Run `pnpm lint` before pushing.
   <type>(<optional scope>): <short description>
   ```
 
-  | Type | Use for |
-  |---|---|
-  | `feat` | a new page, component or feature |
-  | `fix` | a bug fix |
-  | `style` | visual / styling changes only |
+  | Type       | Use for                                                 |
+  | ---------- | ------------------------------------------------------- |
+  | `feat`     | a new page, component or feature                        |
+  | `fix`      | a bug fix                                               |
+  | `style`    | visual / styling changes only                           |
   | `refactor` | code change that neither fixes a bug nor adds a feature |
-  | `docs` | README / documentation only |
-  | `chore` | dependencies, config, tooling |
+  | `docs`     | README / documentation only                             |
+  | `chore`    | dependencies, config, tooling                           |
 
   Scope is the page or area when it helps (`laboratories`, `auth`, `ui`).
   Description in English, imperative, lowercase, no trailing period:
