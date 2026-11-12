@@ -10,10 +10,18 @@ import { logout, ROLE_LABELS } from "@/lib/auth";
 import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { href: "/labs", label: "Laboratoare", enabled: true },
-  { href: "/bookings", label: "Rezervările mele", enabled: false },
-];
+type NavItem = { href: string; label: string; enabled: boolean };
+
+function navFor(user: User): NavItem[] {
+  const items: NavItem[] = [
+    { href: "/labs", label: "Laboratoare", enabled: true },
+    { href: "/bookings", label: "Rezervările mele", enabled: false },
+  ];
+  if (user.role === "ADMIN") {
+    items.push({ href: "/admin/labs", label: "Administrare", enabled: true });
+  }
+  return items;
+}
 
 function initials(user: User) {
   const name = user.display_name ?? user.username;
@@ -36,20 +44,21 @@ export function AppHeader({ user, active }: { user: User; active: string }) {
 
   return (
     <header className="bg-ink text-ink-foreground">
-      <div className="mx-auto flex h-18 max-w-[1440px] items-center gap-6 px-4 sm:px-10">
-        <Logo />
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 px-4 sm:px-10 md:h-18 md:flex-nowrap">
+        <Logo className="my-5 md:my-0" />
+        {/* desktop: centered in the bar; mobile: its own row under the logo */}
         <nav
           aria-label="Navigare principală"
-          className="hidden flex-1 justify-center gap-10 text-sm font-black tracking-wider uppercase md:flex"
+          className="order-last flex w-full gap-5 overflow-x-auto text-[0.68rem] font-black tracking-wide whitespace-nowrap uppercase md:order-none md:w-auto md:flex-1 md:justify-center md:gap-10 md:text-sm md:tracking-wider"
         >
-          {NAV.map((item) =>
+          {navFor(user).map((item) =>
             item.enabled ? (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active === item.href ? "page" : undefined}
                 className={cn(
-                  "relative py-6 transition-colors",
+                  "relative py-3 transition-colors md:py-6",
                   active === item.href
                     ? "text-white after:absolute after:inset-x-0 after:bottom-0 after:h-1 after:rounded-full after:bg-brand"
                     : "text-white/60 hover:text-white",
@@ -60,7 +69,7 @@ export function AppHeader({ user, active }: { user: User; active: string }) {
             ) : (
               <span
                 key={item.href}
-                className="cursor-not-allowed py-6 text-white/30"
+                className="cursor-not-allowed py-3 text-white/30 md:py-6"
                 title="În curând"
               >
                 {item.label}

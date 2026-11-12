@@ -9,11 +9,8 @@ import { LaboratoryCard } from "@/components/laboratory-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { apiFetch } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth";
-import type { Laboratory, Page } from "@/lib/types";
-
-const PAGE_SIZE = 12;
+import { fetchLaboratories, laboratoriesKey } from "@/lib/laboratories";
 
 function useDebouncedValue<T>(value: T, delayMs: number) {
   const [debounced, setDebounced] = useState(value);
@@ -22,15 +19,6 @@ function useDebouncedValue<T>(value: T, delayMs: number) {
     return () => clearTimeout(timer);
   }, [value, delayMs]);
   return debounced;
-}
-
-function fetchLaboratories(search: string, page: number) {
-  const params = new URLSearchParams({
-    page: String(page),
-    page_size: String(PAGE_SIZE),
-  });
-  if (search) params.set("search", search);
-  return apiFetch<Page<Laboratory>>(`/laboratories?${params}`);
 }
 
 // Laboratories list (prototype 02 – Lista laboratoarelor)
@@ -42,8 +30,8 @@ export function LaboratoriesBrowser() {
 
   const { data, isPending, isError, error, refetch, isPlaceholderData } =
     useQuery({
-      queryKey: ["laboratories", { search, page }],
-      queryFn: () => fetchLaboratories(search, page),
+      queryKey: [...laboratoriesKey, { search, page }],
+      queryFn: () => fetchLaboratories({ search, page }),
       placeholderData: keepPreviousData,
       enabled: ready,
     });
