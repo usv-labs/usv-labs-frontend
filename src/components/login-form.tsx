@@ -56,15 +56,15 @@ export function LoginForm() {
 
       <Button
         size="pill"
-        className="mt-8 w-full"
+        className="mt-8 h-auto min-h-12 w-full py-3 whitespace-normal"
         disabled
         title="Autentificarea cu Google va fi disponibilă în curând"
       >
-        <span className="flex size-6 items-center justify-center rounded-full bg-white text-xs font-black text-brand">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-black text-brand">
           G
         </span>
         Continuă cu contul Google USV
-        <span className="rounded-full bg-white/20 px-2 py-0.5 text-[0.6rem]">
+        <span className="hidden shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[0.6rem] sm:inline">
           În curând
         </span>
       </Button>

@@ -48,14 +48,17 @@ export default function LoginPage() {
       </div>
 
       {/* right: form */}
-      <div className="flex flex-col px-6 py-10 sm:px-16 lg:px-20">
-        <Logo className="self-start" />
-        <div className="flex flex-1 items-center py-12">
-          <LoginForm />
+      {/* one centered column (logo, form, footer) at every screen width */}
+      <div className="flex px-6 py-8 sm:px-10 sm:py-10">
+        <div className="mx-auto flex w-full max-w-md flex-col">
+          <Logo className="self-start" />
+          <div className="flex flex-1 items-center py-12">
+            <LoginForm />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            © 2026 Echipa 4 · Universitatea „Ștefan cel Mare” din Suceava
+          </p>
         </div>
-        <p className="text-xs text-muted-foreground">
-          © 2026 Echipa 4 · Universitatea „Ștefan cel Mare” din Suceava
-        </p>
       </div>
     </main>
   );
