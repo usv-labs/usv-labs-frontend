@@ -19,21 +19,21 @@ export default function Home() {
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 pt-10 pb-12 sm:px-10 lg:pt-16">
         <section className="grid items-center gap-10 lg:grid-cols-[1fr_600px]">
           <div>
-            <p className="eyebrow">
+            <p className="animate-enter eyebrow">
               Universitatea „Ștefan cel Mare” din Suceava
             </p>
-            <h1 className="mt-4 heading-display text-6xl sm:text-7xl xl:text-[7rem]">
+            <h1 className="mt-4 animate-enter heading-display text-6xl delay-100 sm:text-7xl xl:text-[7rem]">
               Rezervă.
               <br />
               Lucrează.
               <br />
               <span className="text-brand">Inovează.</span>
             </h1>
-            <p className="mt-8 max-w-lg text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-8 max-w-lg animate-enter text-lg leading-relaxed text-muted-foreground delay-200">
               Toate laboratoarele universității într-un singur calendar. Vezi
               disponibilitatea în timp real și rezervă în câteva secunde.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
+            <div className="mt-8 flex animate-enter flex-wrap gap-4 delay-300">
               <Button
                 variant="brand"
                 size="pill"
@@ -53,7 +53,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-xl bg-[#2a2a2a] p-8 text-white">
+          <div className="relative flex min-h-[420px] animate-enter flex-col justify-between overflow-hidden rounded-xl bg-[#2a2a2a] p-8 text-white delay-200">
             <p className="eyebrow">Scenă 3D</p>
             <LabIllustration className="mx-auto w-3/5 max-w-[360px]" />
             <div>
@@ -68,7 +68,7 @@ export default function Home() {
         <section
           id="despre"
           aria-label="Pe scurt"
-          className="mt-14 grid grid-cols-2 gap-y-8 border-t-4 border-foreground pt-6 lg:grid-cols-4"
+          className="mt-14 grid animate-enter grid-cols-2 gap-y-8 border-t-4 border-foreground pt-6 delay-500 lg:grid-cols-4"
         >
           {FACTS.map((fact, index) => (
             <div key={fact.label}>

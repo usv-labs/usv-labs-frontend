@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 
 import { AppHeader } from "@/components/app-header";
@@ -15,6 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRequireAuth } from "@/lib/auth";
 import { fetchLaboratories, laboratoriesKey } from "@/lib/laboratories";
+import { enterItem, staggerList } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 function useDebouncedValue<T>(value: T, delayMs: number) {
@@ -49,15 +51,15 @@ export function LaboratoriesBrowser() {
     <>
       <AppHeader user={user} active="/labs" />
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-10">
-        <p className="eyebrow">
+        <p className="animate-enter eyebrow">
           Laboratoare
           {data ? ` · ${data.total} disponibile` : ""}
         </p>
-        <h1 className="mt-2 heading-display text-4xl sm:text-5xl">
+        <h1 className="mt-2 animate-enter heading-display text-4xl delay-75 sm:text-5xl">
           Alege un laborator
         </h1>
 
-        <InputGroup className="mt-6 h-12 max-w-md rounded-full bg-card">
+        <InputGroup className="mt-6 h-12 max-w-md animate-enter rounded-full bg-card delay-150">
           <InputGroupAddon className="pl-4">
             <Search />
           </InputGroupAddon>
@@ -92,16 +94,21 @@ export function LaboratoriesBrowser() {
               description="Încearcă alt nume sau cod de sală."
             />
           ) : (
-            <div
+            <motion.div
               className={cn(
                 "grid gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3",
                 isPlaceholderData && "opacity-60",
               )}
+              variants={staggerList()}
+              initial="hidden"
+              animate="show"
             >
               {data.items.map((laboratory) => (
-                <LaboratoryCard key={laboratory.id} laboratory={laboratory} />
+                <motion.div key={laboratory.id} variants={enterItem}>
+                  <LaboratoryCard laboratory={laboratory} />
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           )}
         </div>
 

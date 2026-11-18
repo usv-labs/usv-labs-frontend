@@ -39,7 +39,7 @@ export default function LoginPage() {
               </svg>
             ))}
           </div>
-          <p className="relative heading-display text-6xl text-white">
+          <p className="relative animate-enter heading-display text-6xl text-white delay-200">
             Rezervă.
             <br />
             <span className="text-ink">Lucrează.</span>
@@ -52,7 +52,7 @@ export default function LoginPage() {
       <div className="flex px-6 py-8 sm:px-10 sm:py-10">
         <div className="mx-auto flex w-full max-w-md flex-col">
           <Logo className="self-start" />
-          <div className="flex flex-1 items-center py-12">
+          <div className="flex flex-1 animate-enter items-center py-12">
             <LoginForm />
           </div>
           <p className="text-xs text-muted-foreground">
