@@ -1,19 +1,89 @@
+import Link from "next/link";
+
+import { LabIllustration } from "@/components/lab-illustration";
+import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 
-// Placeholder landing page until the real pages from the Figma prototype land.
+const FACTS = [
+  { value: "30 min", label: "Un interval de rezervare" },
+  { value: "0", label: "Rezervări suprapuse" },
+  { value: "24 h", label: "Pentru anulare fără penalizare" },
+  { value: "1", label: "Calendar pentru toată universitatea" },
+];
+
+// Landing page (prototype 00 – pagina publică)
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 text-center">
-      <p className="text-sm font-medium text-muted-foreground">
-        Universitatea „Ștefan cel Mare” din Suceava
-      </p>
-      <h1 className="font-heading text-4xl font-semibold tracking-tight">
-        Research Resource Manager
-      </h1>
-      <p className="max-w-md text-muted-foreground">
-        Rezervarea laboratoarelor USV, simplu și centralizat.
-      </p>
-      <Button size="lg">Vezi laboratoarele</Button>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 pt-10 pb-12 sm:px-10 lg:pt-16">
+        <section className="grid items-center gap-10 lg:grid-cols-[1fr_600px]">
+          <div>
+            <p className="eyebrow">
+              Universitatea „Ștefan cel Mare” din Suceava
+            </p>
+            <h1 className="mt-4 heading-display text-6xl sm:text-7xl xl:text-[7rem]">
+              Rezervă.
+              <br />
+              Lucrează.
+              <br />
+              <span className="text-brand">Inovează.</span>
+            </h1>
+            <p className="mt-8 max-w-lg text-lg leading-relaxed text-muted-foreground">
+              Toate laboratoarele universității într-un singur calendar. Vezi
+              disponibilitatea în timp real și rezervă în câteva secunde.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Button
+                variant="brand"
+                size="pill"
+                render={<Link href="/login" />}
+                nativeButton={false}
+              >
+                Continuă cu contul USV
+              </Button>
+              <Button
+                variant="outline-ink"
+                size="pill"
+                render={<Link href="/labs" />}
+                nativeButton={false}
+              >
+                Vezi laboratoarele
+              </Button>
+            </div>
+          </div>
+
+          <div className="relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-xl bg-[#2a2a2a] p-8 text-white">
+            <p className="eyebrow">Scenă 3D</p>
+            <LabIllustration className="mx-auto w-3/5 max-w-[360px]" />
+            <div>
+              <p className="heading-display text-4xl">Laboratorul C201</p>
+              <p className="mt-2 text-sm text-white/60">
+                Model 3D (Blender → glTF) · rotește cu mouse-ul
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="despre"
+          aria-label="Pe scurt"
+          className="mt-14 grid grid-cols-2 gap-y-8 border-t-4 border-foreground pt-6 lg:grid-cols-4"
+        >
+          {FACTS.map((fact, index) => (
+            <div key={fact.label}>
+              <p
+                className={`heading-display text-4xl sm:text-5xl ${index === 0 ? "text-brand" : ""}`}
+              >
+                {fact.value}
+              </p>
+              <p className="mt-3 text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+                {fact.label}
+              </p>
+            </div>
+          ))}
+        </section>
+      </main>
+    </>
   );
 }
