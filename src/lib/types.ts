@@ -39,6 +39,19 @@ export type Laboratory = {
   created_at: string;
 };
 
+/** State of one 30-minute slot (app/core/enums.py → SlotState). */
+export type SlotState = "FREE" | "OCCUPIED" | "PENDING";
+
+/** GET /laboratories/{id}/availability item. */
+export type TimeSlot = {
+  /** ISO date-time with offset, e.g. "2026-11-19T14:00:00+02:00" */
+  start_at: string;
+  end_at: string;
+  state: SlotState;
+  /** The approved reservation holding an OCCUPIED slot. */
+  reservation_id: string | null;
+};
+
 /** app/utils/pagination.py → Page[T] */
 export type Page<T> = {
   items: T[];

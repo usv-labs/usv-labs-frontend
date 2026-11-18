@@ -34,6 +34,10 @@ export function fetchLaboratories({
   return apiFetch<Page<Laboratory>>(`/laboratories?${params}`);
 }
 
+export function fetchLaboratory(id: string) {
+  return apiFetch<Laboratory>(`/laboratories/${id}`).catch(translateError);
+}
+
 export function createLaboratory(input: LaboratoryInput) {
   return apiFetch<Laboratory>("/laboratories", {
     method: "POST",
