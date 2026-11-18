@@ -10,6 +10,7 @@
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-inter);
+  --font-serif: var(--font-source-serif);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-ink: var(--ink);
@@ -153,6 +154,12 @@
 }
 
 /* Small red uppercase label above headings ("LABORATOARE · 6 DISPONIBILE"). */
+/* Entrance: fade in from a light blur while rising a little. Off for people
+   who ask for reduced motion. Stagger blocks with tw-animate's delay-* (e.g. delay-150). */
+@utility animate-enter {
+  @apply motion-safe:animate-in motion-safe:duration-500 motion-safe:ease-out motion-safe:fill-mode-both motion-safe:blur-in-6 motion-safe:fade-in motion-safe:slide-in-from-bottom-3;
+}
+
 @utility eyebrow {
   font-size: 0.75rem;
   font-weight: 700;
