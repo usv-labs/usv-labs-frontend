@@ -20,6 +20,9 @@ const badgeVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         // prototype status chips ("Activ", "Liber acum")
         success: "bg-success/10 text-success",
+        // calendar status chips
+        warning: "bg-warning/10 text-warning",
+        brand: "bg-brand/10 text-brand",
       },
     },
     defaultVariants: {
