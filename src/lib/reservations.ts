@@ -38,6 +38,20 @@ const MESSAGES: [match: string, message: string][] = [
     "Sunt mai mulți participanți decât locuri în laborator.",
   ],
   ["Laboratory not found", "Laboratorul nu mai există sau a fost dezactivat."],
+  // KAN-57 (student requests)
+  [
+    "a student request needs at least",
+    "O cerere de student are nevoie de cel puțin 2 participanți.",
+  ],
+  [
+    "ACTIVE_PENALTY",
+    "Ai o penalizare activă după o anulare târzie, așa că nu poți trimite cereri deocamdată.",
+  ],
+  [
+    "Only professors and students",
+    "Doar profesorii și studenții pot rezerva un laborator.",
+  ],
+  // before KAN-57 was merged
   [
     "Only professors can book",
     "Doar profesorii pot rezerva direct un laborator.",
