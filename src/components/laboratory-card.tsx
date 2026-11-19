@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -85,11 +86,13 @@ export function LaboratoryCard({ laboratory }: { laboratory: Laboratory }) {
           {hhmm(laboratory.close_time)}
         </CardDescription>
         <CardAction>
+          {/* KAN-52 can point this to the details page once it exists */}
           <Button
             size="icon-pill"
-            disabled
-            aria-label={`Detalii ${laboratory.code} (în curând)`}
-            title="Detaliile laboratorului vor fi disponibile în curând"
+            render={<Link href={`/labs/${laboratory.id}/calendar`} />}
+            nativeButton={false}
+            aria-label={`Calendarul laboratorului ${laboratory.code}`}
+            title="Vezi calendarul și rezervă"
           >
             <ChevronRight />
           </Button>

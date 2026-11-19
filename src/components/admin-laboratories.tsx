@@ -157,7 +157,7 @@ export function AdminLaboratories() {
     <>
       <AppHeader user={user} active="/admin/labs" />
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-10">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="flex animate-enter flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="eyebrow">
               Administrare{data ? ` · ${data.total} laboratoare` : ""}
@@ -175,7 +175,7 @@ export function AdminLaboratories() {
           </Button>
         </div>
 
-        <div className="mt-8">
+        <div className="mt-8 animate-enter delay-150">
           {isPending ? (
             <Skeleton className="h-96 rounded-xl bg-card" />
           ) : isError ? (

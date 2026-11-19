@@ -5,6 +5,7 @@ import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
 
 import { ApiError } from "@/lib/api";
 
@@ -36,7 +37,8 @@ function getQueryClient() {
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={getQueryClient()}>
-      {children}
+      {/* honour the OS "reduce motion" setting in every motion component */}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </QueryClientProvider>
   );
 }
