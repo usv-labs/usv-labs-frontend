@@ -1,5 +1,5 @@
 import { ApiError, apiFetch } from "./api";
-import type { Laboratory, Page } from "./types";
+import type { Laboratory, LaboratoryDetail, Page } from "./types";
 
 /** Body of POST /laboratories; PATCH takes any subset of it. */
 export type LaboratoryInput = {
@@ -35,7 +35,9 @@ export function fetchLaboratories({
 }
 
 export function fetchLaboratory(id: string) {
-  return apiFetch<Laboratory>(`/laboratories/${id}`).catch(translateError);
+  return apiFetch<LaboratoryDetail>(`/laboratories/${id}`).catch(
+    translateError,
+  );
 }
 
 export function createLaboratory(input: LaboratoryInput) {
