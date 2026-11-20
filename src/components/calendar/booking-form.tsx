@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CircleAlert, X } from "lucide-react";
+import { CircleAlert, Minus, Plus, X } from "lucide-react";
 import { useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -13,15 +13,51 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import type { Selection } from "@/lib/availability";
 import { createReservation, isOverlap } from "@/lib/reservations";
-import type { Laboratory } from "@/lib/types";
+import type { Laboratory, UserRole } from "@/lib/types";
 
 import { formatLongDay, formatTimeRange } from "./format";
 
 const controlClass = "h-11 rounded-xl bg-card px-4";
+
+/** A student's request needs at least this many people (KAN-57). */
+export const MIN_STUDENT_PARTICIPANTS = 2;
+
+/** What differs between a professor's booking and a student's request. */
+const MODES = {
+  PROFESSOR: {
+    purposeLabel: "Activitate (opțional)",
+    purposePlaceholder: "Ex.: laborator Rețele, grupa 3144a",
+    submit: "Rezervă",
+    note: "Rezervarea este confirmată imediat.",
+    errorTitle: "Nu am putut rezerva.",
+    successTitle: "Rezervare confirmată",
+    successSuffix: "",
+  },
+  STUDENT: {
+    purposeLabel: "Scop (opțional)",
+    purposePlaceholder: "Ex.: proiect la Rețele de calculatoare",
+    submit: "Trimite cererea",
+    note: "Rezervarea devine activă după aprobarea unui profesor.",
+    errorTitle: "Nu am putut trimite cererea.",
+    successTitle: "Cerere trimisă",
+    successSuffix: " · așteaptă aprobarea",
+  },
+} as const;
+
+/** Roles that can book from the calendar (an admin only manages labs). */
+export type BookingRole = keyof typeof MODES;
+
+export const canBookAs = (role: UserRole): role is BookingRole => role in MODES;
 
 const sameSelection = (a: Selection | undefined, b: Selection) =>
   a !== undefined &&
@@ -29,26 +65,45 @@ const sameSelection = (a: Selection | undefined, b: Selection) =>
   a.end.getTime() === b.end.getTime();
 
 /**
- * Activity + participants, then "Rezervă" (prototype 04 / 04m). A professor's
- * booking is approved at once; KAN-59 reuses this form for student requests.
+ * The booking form inside the selection panel / bottom sheet.
+ * Professor (prototype 04 / 04m): activity + participants, then "Rezervă";
+ * the booking is approved at once. Student (prototype 03 / 03m): number of
+ * people (min 2) + purpose, then "Trimite cererea"; the request is PENDING
+ * until a professor approves it.
  */
 export function BookingForm({
   laboratory,
+  role,
   selection,
   onBooked,
   onClear,
 }: {
   laboratory: Laboratory;
+  role: BookingRole;
   selection: Selection;
   onBooked: () => void;
   onClear: () => void;
 }) {
   const queryClient = useQueryClient();
+  const mode = MODES[role];
+  const isStudent = role === "STUDENT";
+  const minimum = isStudent ? MIN_STUDENT_PARTICIPANTS : 1;
   const [purpose, setPurpose] = useState("");
-  const [participants, setParticipants] = useState(String(laboratory.capacity));
+  const [participants, setParticipants] = useState(
+    String(isStudent ? MIN_STUDENT_PARTICIPANTS : laboratory.capacity),
+  );
   const count = Number(participants);
   const countIsValid =
-    Number.isInteger(count) && count >= 1 && count <= laboratory.capacity;
+    Number.isInteger(count) && count >= minimum && count <= laboratory.capacity;
+  // − / + keep the count between the minimum and the lab's capacity
+  const step = (delta: number) => {
+    const current = Number.isInteger(count) ? count : minimum;
+    const next = Math.min(
+      laboratory.capacity,
+      Math.max(minimum, current + delta),
+    );
+    setParticipants(String(next));
+  };
 
   const booking = useMutation({
     mutationFn: (booked: Selection) =>
@@ -62,8 +117,8 @@ export function BookingForm({
     onSuccess: (_reservation, booked) => {
       toast.add({
         type: "success",
-        title: "Rezervare confirmată",
-        description: `${laboratory.code} · ${formatLongDay(booked.start)} · ${formatTimeRange(booked.start, booked.end)}`,
+        title: mode.successTitle,
+        description: `${laboratory.code} · ${formatLongDay(booked.start)} · ${formatTimeRange(booked.start, booked.end)}${mode.successSuffix}`,
       });
       onBooked();
     },
@@ -79,7 +134,8 @@ export function BookingForm({
         onClear();
       }
     },
-    // success shows the new booking; a 409 shows who took the slot meanwhile
+    // success shows the new booking (or the PENDING request); a 409 shows
+    // who took the slot meanwhile
     onSettled: (_data, error) => {
       if (!error || isOverlap(error)) {
         return queryClient.invalidateQueries({
@@ -108,41 +164,84 @@ export function BookingForm({
     >
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="booking-purpose">
-            Activitate (opțional)
-          </FieldLabel>
+          <FieldLabel htmlFor="booking-purpose">{mode.purposeLabel}</FieldLabel>
           <Input
             id="booking-purpose"
             value={purpose}
             maxLength={255}
-            placeholder="Ex.: laborator Rețele, grupa 3144a"
+            placeholder={mode.purposePlaceholder}
             className={controlClass}
             onChange={(event) => setPurpose(event.target.value)}
           />
         </Field>
-        <Field data-invalid={!countIsValid || undefined}>
-          <FieldLabel htmlFor="booking-participants">Participanți</FieldLabel>
-          <Input
-            id="booking-participants"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={laboratory.capacity}
-            value={participants}
-            aria-invalid={!countIsValid || undefined}
-            className={controlClass}
-            onChange={(event) => setParticipants(event.target.value)}
-          />
-          <FieldDescription>
-            Între 1 și {laboratory.capacity} (locurile laboratorului).
-          </FieldDescription>
-        </Field>
+        {isStudent ? (
+          <Field data-invalid={!countIsValid || undefined}>
+            <FieldLabel htmlFor="booking-participants">
+              Număr de persoane
+            </FieldLabel>
+            <InputGroup className="h-11 rounded-xl bg-card">
+              <InputGroupAddon>
+                <InputGroupButton
+                  size="icon-sm"
+                  aria-label="Mai puține persoane"
+                  disabled={countIsValid && count <= minimum}
+                  onClick={() => step(-1)}
+                >
+                  <Minus />
+                </InputGroupButton>
+              </InputGroupAddon>
+              <InputGroupInput
+                id="booking-participants"
+                type="number"
+                inputMode="numeric"
+                min={minimum}
+                max={laboratory.capacity}
+                value={participants}
+                aria-invalid={!countIsValid || undefined}
+                className="text-center font-semibold tabular-nums"
+                onChange={(event) => setParticipants(event.target.value)}
+              />
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton
+                  size="icon-sm"
+                  aria-label="Mai multe persoane"
+                  disabled={countIsValid && count >= laboratory.capacity}
+                  onClick={() => step(1)}
+                >
+                  <Plus />
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+            <FieldDescription>
+              Minimum {MIN_STUDENT_PARTICIPANTS} persoane per rezervare, maximum{" "}
+              {laboratory.capacity} (locurile laboratorului).
+            </FieldDescription>
+          </Field>
+        ) : (
+          <Field data-invalid={!countIsValid || undefined}>
+            <FieldLabel htmlFor="booking-participants">Participanți</FieldLabel>
+            <Input
+              id="booking-participants"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={laboratory.capacity}
+              value={participants}
+              aria-invalid={!countIsValid || undefined}
+              className={controlClass}
+              onChange={(event) => setParticipants(event.target.value)}
+            />
+            <FieldDescription>
+              Între 1 și {laboratory.capacity} (locurile laboratorului).
+            </FieldDescription>
+          </Field>
+        )}
       </FieldGroup>
 
       {error && (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Nu am putut rezerva.</AlertTitle>
+          <AlertTitle>{mode.errorTitle}</AlertTitle>
           <AlertDescription>{error.message}</AlertDescription>
         </Alert>
       )}
@@ -154,15 +253,13 @@ export function BookingForm({
         disabled={!countIsValid || booking.isPending}
       >
         {booking.isPending && <Spinner data-icon="inline-start" />}
-        Rezervă
+        {mode.submit}
       </Button>
       <Button type="button" variant="ghost" size="sm" onClick={onClear}>
         <X data-icon="inline-start" />
         Golește selecția
       </Button>
-      <p className="text-center text-xs text-muted-foreground">
-        Rezervarea este confirmată imediat.
-      </p>
+      <p className="text-center text-xs text-muted-foreground">{mode.note}</p>
     </form>
   );
 }

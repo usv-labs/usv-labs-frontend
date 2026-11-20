@@ -25,7 +25,7 @@ import { Separator } from "@/components/ui/separator";
 import type { Selection } from "@/lib/availability";
 import type { Laboratory, UserRole } from "@/lib/types";
 
-import { BookingForm } from "./booking-form";
+import { BookingForm, canBookAs } from "./booking-form";
 import {
   formatDuration,
   formatLongDay,
@@ -38,12 +38,14 @@ const intervals = (selection: Selection) => {
   return count === 1 ? "1 interval" : `${count} intervale`;
 };
 
-/** Why the booking button is disabled for roles that can't book directly. */
-const CANNOT_BOOK: Record<Exclude<UserRole, "PROFESSOR">, string> = {
-  STUDENT:
-    "Cererile de rezervare pentru studenți vor fi disponibile în curând.",
-  ADMIN: "Doar profesorii pot rezerva direct un laborator.",
-};
+/** Why an admin can't book: they manage the labs, they don't book them. */
+const CANNOT_BOOK = "Administratorii nu rezervă laboratoare.";
+
+/** Panel / bottom sheet title for each role that can book. */
+const TITLE = {
+  PROFESSOR: "Rezervare directă",
+  STUDENT: "Cerere de rezervare",
+} as const;
 
 const selectionKey = (selection: Selection | null) =>
   selection
@@ -67,7 +69,10 @@ function SelectionSummary({ selection }: { selection: Selection }) {
   );
 }
 
-/** Desktop: summary card next to the week grid; professors book from it. */
+/**
+ * Desktop: summary card next to the week grid; professors book from it and
+ * students send a request.
+ */
 export function SelectionPanel({
   laboratory,
   role,
@@ -79,14 +84,12 @@ export function SelectionPanel({
   selection: Selection | null;
   onClear: () => void;
 }) {
-  const canBook = role === "PROFESSOR";
+  const canBook = canBookAs(role);
 
   return (
     <Card className="xl:sticky xl:top-6">
       <CardHeader>
-        <p className="eyebrow">
-          {canBook ? "Rezervare directă" : "Rezervarea ta"}
-        </p>
+        <p className="eyebrow">{canBook ? TITLE[role] : "Rezervarea ta"}</p>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={selectionKey(selection)}
@@ -131,6 +134,7 @@ export function SelectionPanel({
         {canBook && selection ? (
           <BookingForm
             laboratory={laboratory}
+            role={role}
             selection={selection}
             onBooked={onClear}
             onClear={onClear}
@@ -138,12 +142,12 @@ export function SelectionPanel({
         ) : (
           <>
             <Button variant="brand" size="pill" disabled>
-              {canBook ? "Rezervă" : "Continuă"}
+              Continuă
             </Button>
             <p className="text-center text-xs text-muted-foreground">
               {canBook
                 ? "Alege mai întâi un interval din calendar."
-                : CANNOT_BOOK[role]}
+                : CANNOT_BOOK}
             </p>
           </>
         )}
@@ -154,7 +158,8 @@ export function SelectionPanel({
 
 /**
  * Phone: bar fixed at the bottom (prototype 03m) that slides in and out;
- * for professors, "Continuă" opens the booking bottom sheet (prototype 04m).
+ * "Continuă" opens the bottom sheet: a student's request (03m) or a
+ * professor's direct booking (04m).
  */
 export function SelectionBar({
   laboratory,
@@ -167,7 +172,7 @@ export function SelectionBar({
   selection: Selection | null;
   onClear: () => void;
 }) {
-  const canBook = role === "PROFESSOR";
+  const canBook = canBookAs(role);
   // the sheet keeps the selection it was opened with, even while closing
   const [booking, setBooking] = useState<Selection | null>(null);
   const [open, setOpen] = useState(false);
@@ -196,7 +201,7 @@ export function SelectionBar({
                 {/* phones have no hover, so the reason is shown as text */}
                 {!canBook && (
                   <p className="text-xs text-ink-foreground/70">
-                    {CANNOT_BOOK[role]}
+                    {CANNOT_BOOK}
                   </p>
                 )}
               </div>
@@ -221,7 +226,7 @@ export function SelectionBar({
           <DrawerContent>
             <DrawerHeader>
               <DrawerTitle className="heading-display text-xl font-black">
-                Rezervare directă
+                {TITLE[role]}
               </DrawerTitle>
               {booking && (
                 <DrawerDescription className="tabular-nums">
@@ -235,6 +240,7 @@ export function SelectionBar({
               {booking && (
                 <BookingForm
                   laboratory={laboratory}
+                  role={role}
                   selection={booking}
                   onBooked={() => {
                     setOpen(false);
