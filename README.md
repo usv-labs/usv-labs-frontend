@@ -58,12 +58,13 @@ access token is refreshed automatically through `POST /auth/refresh`.
 
 ## Pages
 
-| Route         | Prototype screen            | Notes                                            |
-| ------------- | --------------------------- | ------------------------------------------------ |
-| `/`           | 00 Landing                  | public                                           |
-| `/login`      | 01 Autentificare            | username/password; Google button pending         |
-| `/labs`       | 02 Lista laboratoarelor     | needs login; search + pagination                 |
-| `/admin/labs` | 10 / 10b Administrare (+ m) | admin only: add, edit, deactivate; menu shows it |
+| Route         | Prototype screen                  | Notes                                                          |
+| ------------- | --------------------------------- | -------------------------------------------------------------- |
+| `/`           | 00 Landing                        | public                                                         |
+| `/login`      | 01 Autentificare                  | username/password; Google button pending                       |
+| `/labs`       | 02 Lista laboratoarelor           | needs login; search + pagination                               |
+| `/admin/labs` | 10 / 10b Administrare (+ m)       | admin only: add, edit, deactivate; menu shows it               |
+| `/requests`   | 07 / 08 Cereri în așteptare (+ m) | professor only: approve, reject with reason; count in the menu |
 
 Not in the API yet, so not in the UI: equipment (dotări), 3D model upload,
 listing and reactivating deactivated laboratories.
