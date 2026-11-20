@@ -130,8 +130,6 @@ export function SelectionPanel({
       <CardFooter className="flex flex-col items-stretch gap-2">
         {canBook && selection ? (
           <BookingForm
-            // a new selection starts with an empty form
-            key={selection.start.toISOString()}
             laboratory={laboratory}
             selection={selection}
             onBooked={onClear}
@@ -195,12 +193,17 @@ export function SelectionBar({
                   {formatTimeRange(selection.start, selection.end)} ·{" "}
                   {formatDuration(selection)}
                 </p>
+                {/* phones have no hover, so the reason is shown as text */}
+                {!canBook && (
+                  <p className="text-xs text-ink-foreground/70">
+                    {CANNOT_BOOK[role]}
+                  </p>
+                )}
               </div>
               <Button
                 variant="brand"
                 size="pill-sm"
                 disabled={!canBook}
-                title={canBook ? undefined : CANNOT_BOOK[role as "STUDENT"]}
                 onClick={() => {
                   setBooking(selection);
                   setOpen(true);
@@ -231,7 +234,6 @@ export function SelectionBar({
             <div className="overflow-y-auto px-4 pb-6">
               {booking && (
                 <BookingForm
-                  key={booking.start.toISOString()}
                   laboratory={laboratory}
                   selection={booking}
                   onBooked={() => {
