@@ -39,6 +39,19 @@ export type Laboratory = {
   created_at: string;
 };
 
+/** One kind of equipment in a laboratory (informative, not bookable). */
+export type LaboratoryEquipment = {
+  id: string;
+  name: string;
+  description: string | null;
+  quantity: number;
+};
+
+/** GET /laboratories/{id}: the laboratory plus its equipment. */
+export type LaboratoryDetail = Laboratory & {
+  equipment: LaboratoryEquipment[];
+};
+
 /** State of one 30-minute slot (app/core/enums.py → SlotState). */
 export type SlotState = "FREE" | "OCCUPIED" | "PENDING";
 
