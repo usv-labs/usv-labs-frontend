@@ -1,11 +1,13 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Logo } from "@/components/logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -17,16 +19,34 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { logout, ROLE_LABELS } from "@/lib/auth";
+import { fetchPendingRequests, reviewRequestsKey } from "@/lib/review-requests";
 import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type NavItem = { href: string; label: string; enabled: boolean };
+type NavItem = {
+  href: string;
+  label: string;
+  /** Shorter label for phones, where the nav scrolls sideways. */
+  shortLabel?: string;
+  enabled: boolean;
+  /** Number shown next to the label (pending requests). */
+  count?: number;
+};
 
-function navFor(user: User): NavItem[] {
+function navFor(user: User, pendingCount?: number): NavItem[] {
   const items: NavItem[] = [
     { href: "/labs", label: "Laboratoare", enabled: true },
     { href: "/bookings", label: "Rezervările mele", enabled: false },
   ];
+  if (user.role === "PROFESSOR") {
+    items.push({
+      href: "/requests",
+      label: "Cereri în așteptare",
+      shortLabel: "Cereri",
+      enabled: true,
+      count: pendingCount,
+    });
+  }
   if (user.role === "ADMIN") {
     items.push({ href: "/admin/labs", label: "Administrare", enabled: true });
   }
@@ -46,6 +66,14 @@ function initials(user: User) {
 /** Black top bar of the logged-in app (prototype 02). */
 export function AppHeader({ user, active }: { user: User; active: string }) {
   const router = useRouter();
+  // badge with the number of pending requests (professors only)
+  const { data: pendingCount } = useQuery({
+    queryKey: [...reviewRequestsKey, "count"],
+    queryFn: () => fetchPendingRequests({ pageSize: 1 }),
+    select: (page) => page.total,
+    enabled: user.role === "PROFESSOR",
+    refetchInterval: 60_000,
+  });
 
   async function handleLogout() {
     await logout();
@@ -61,7 +89,7 @@ export function AppHeader({ user, active }: { user: User; active: string }) {
           aria-label="Navigare principală"
           className="order-last flex w-full gap-5 overflow-x-auto text-[0.68rem] font-black tracking-wide whitespace-nowrap uppercase md:order-none md:w-auto md:flex-1 md:justify-center md:gap-10 md:text-sm md:tracking-wider"
         >
-          {navFor(user).map((item) =>
+          {navFor(user, pendingCount).map((item) =>
             item.enabled ? (
               <Link
                 key={item.href}
@@ -74,7 +102,22 @@ export function AppHeader({ user, active }: { user: User; active: string }) {
                     : "text-white/60 hover:text-white",
                 )}
               >
-                {item.label}
+                {item.shortLabel ? (
+                  <>
+                    <span className="md:hidden">{item.shortLabel}</span>
+                    <span className="hidden md:inline">{item.label}</span>
+                  </>
+                ) : (
+                  item.label
+                )}
+                {!!item.count && (
+                  <Badge
+                    aria-label={`${item.count} în așteptare`}
+                    className="ml-2 bg-brand align-text-top text-brand-foreground"
+                  >
+                    {item.count}
+                  </Badge>
+                )}
               </Link>
             ) : (
               <span
