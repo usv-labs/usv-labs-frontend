@@ -86,13 +86,12 @@ export function LaboratoryCard({ laboratory }: { laboratory: Laboratory }) {
           {hhmm(laboratory.close_time)}
         </CardDescription>
         <CardAction>
-          {/* KAN-52 can point this to the details page once it exists */}
           <Button
             size="icon-pill"
-            render={<Link href={`/labs/${laboratory.id}/calendar`} />}
+            render={<Link href={`/labs/${laboratory.id}`} />}
             nativeButton={false}
-            aria-label={`Calendarul laboratorului ${laboratory.code}`}
-            title="Vezi calendarul și rezervă"
+            aria-label={`Detaliile laboratorului ${laboratory.code}`}
+            title="Vezi detaliile laboratorului"
           >
             <ChevronRight />
           </Button>

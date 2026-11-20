@@ -149,10 +149,19 @@ export function LaboratoryCalendar() {
           <Link href="/labs" className="text-muted-foreground hover:underline">
             Laboratoare
           </Link>
+          {lab.data && (
+            <>
+              <span className="px-2 text-muted-foreground">›</span>
+              <Link
+                href={`/labs/${id}`}
+                className="text-muted-foreground hover:underline"
+              >
+                {lab.data.code} – {lab.data.name}
+              </Link>
+            </>
+          )}
           <span className="px-2 text-muted-foreground">›</span>
-          <span className="text-brand">
-            {lab.data ? `${lab.data.code} – ${lab.data.name}` : "Calendar"}
-          </span>
+          <span className="text-brand">Calendar</span>
         </nav>
 
         {lab.isPending ? (
