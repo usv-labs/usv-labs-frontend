@@ -52,6 +52,23 @@ export type TimeSlot = {
   reservation_id: string | null;
 };
 
+export type ReservationStatus =
+  "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED" | "EXPIRED" | "COMPLETED";
+
+/** app/api/v1/reservations/schemas.py → ReservationResponse */
+export type Reservation = {
+  id: string;
+  laboratory_id: string;
+  user_id: string;
+  series_id: string | null;
+  start_at: string;
+  end_at: string;
+  participants: number;
+  purpose: string | null;
+  status: ReservationStatus;
+  created_at: string;
+};
+
 /** app/utils/pagination.py → Page[T] */
 export type Page<T> = {
   items: T[];

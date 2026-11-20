@@ -222,6 +222,7 @@ export function LaboratoryCalendar() {
                 </Card>
                 <SelectionPanel
                   laboratory={lab.data}
+                  role={user.role}
                   selection={selection}
                   onClear={() => setSelection(null)}
                 />
@@ -230,7 +231,14 @@ export function LaboratoryCalendar() {
           </>
         )}
       </main>
-      {isMobile && <SelectionBar selection={selection} />}
+      {isMobile && lab.data && (
+        <SelectionBar
+          laboratory={lab.data}
+          role={user.role}
+          selection={selection}
+          onClear={() => setSelection(null)}
+        />
+      )}
     </>
   );
 }
