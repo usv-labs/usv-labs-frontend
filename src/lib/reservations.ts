@@ -1,6 +1,9 @@
 import { ApiError, apiFetch } from "./api";
 import type { Reservation } from "./types";
 
+/** A student's request needs at least this many people (backend rule). */
+export const MIN_STUDENT_PARTICIPANTS = 2;
+
 /** Body of POST /reservations. Times are ISO strings with an offset. */
 export type ReservationInput = {
   laboratory_id: string;
@@ -38,10 +41,10 @@ const MESSAGES: [match: string, message: string][] = [
     "Sunt mai mulți participanți decât locuri în laborator.",
   ],
   ["Laboratory not found", "Laboratorul nu mai există sau a fost dezactivat."],
-  // KAN-57 (student requests)
+  // student requests
   [
     "a student request needs at least",
-    "O cerere de student are nevoie de cel puțin 2 participanți.",
+    `O cerere de student are nevoie de cel puțin ${MIN_STUDENT_PARTICIPANTS} participanți.`,
   ],
   [
     "ACTIVE_PENALTY",
@@ -50,15 +53,6 @@ const MESSAGES: [match: string, message: string][] = [
   [
     "Only professors and students",
     "Doar profesorii și studenții pot rezerva un laborator.",
-  ],
-  // before KAN-57 was merged
-  [
-    "Only professors can book",
-    "Doar profesorii pot rezerva direct un laborator.",
-  ],
-  [
-    "Student reservation requests are not available yet",
-    "Cererile de rezervare pentru studenți vor fi disponibile în curând.",
   ],
 ];
 
