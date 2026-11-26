@@ -1,0 +1,283 @@
+"use client";
+
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { CalendarDays, CalendarX } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+
+import { AppHeader } from "@/components/app-header";
+import { LoadError, PageNav } from "@/components/list-states";
+import {
+  formatRequestDay,
+  formatRequestTime,
+} from "@/components/requests/format";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useRequireAuth } from "@/lib/auth";
+import {
+  fetchMyReservations,
+  type MyReservation,
+  myReservationsKey,
+  type ReservationPeriod,
+} from "@/lib/my-reservations";
+
+import { StatusBadge } from "./status-badge";
+
+const PAGE_SIZE = 20;
+
+const EMPTY: Record<ReservationPeriod, { title: string; description: string }> =
+  {
+    upcoming: {
+      title: "Nicio rezervare viitoare",
+      description:
+        "Alege un laborator și un interval liber din calendarul lui.",
+    },
+    past: {
+      title: "Nicio rezervare în istoric",
+      description: "Rezervările încheiate, anulate sau expirate apar aici.",
+    },
+  };
+
+/**
+ * Under the lab name: the professor's reason for a rejected request (what the
+ * student came here for), otherwise the purpose they wrote, if any.
+ */
+function Note({ reservation }: { reservation: MyReservation }) {
+  if (reservation.status === "REJECTED") {
+    const reason = reservation.rejection_reason?.trim();
+    return reason ? (
+      <p className="text-sm whitespace-normal text-destructive">
+        Motiv: {reason}
+      </p>
+    ) : (
+      <p className="text-sm text-muted-foreground italic">
+        Profesorul nu a lăsat un motiv.
+      </p>
+    );
+  }
+  const purpose = reservation.purpose?.trim();
+  return purpose ? (
+    <p className="line-clamp-2 max-w-96 text-sm whitespace-normal text-muted-foreground">
+      {purpose}
+    </p>
+  ) : null;
+}
+
+function CalendarButton({ reservation }: { reservation: MyReservation }) {
+  return (
+    <Button
+      variant="outline-ink"
+      size="pill-sm"
+      render={<Link href={`/labs/${reservation.laboratory.id}/calendar`} />}
+      nativeButton={false}
+    >
+      <CalendarDays data-icon="inline-start" />
+      Calendar
+    </Button>
+  );
+}
+
+function BookingList({ period }: { period: ReservationPeriod }) {
+  const [page, setPage] = useState(1);
+  const { data, isPending, isError, error, refetch } = useQuery({
+    queryKey: [...myReservationsKey, { period, page }],
+    queryFn: () => fetchMyReservations({ period, page, pageSize: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
+  });
+
+  if (isPending) return <Skeleton className="h-72 rounded-xl bg-card" />;
+  if (isError) {
+    return (
+      <LoadError
+        title="Nu am putut încărca rezervările."
+        message={error.message}
+        onRetry={() => refetch()}
+      />
+    );
+  }
+  if (data.items.length === 0) {
+    return (
+      <Empty className="rounded-xl bg-card">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <CalendarX />
+          </EmptyMedia>
+          <EmptyTitle>{EMPTY[period].title}</EmptyTitle>
+          <EmptyDescription>{EMPTY[period].description}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button
+            size="pill-sm"
+            render={<Link href="/labs" />}
+            nativeButton={false}
+          >
+            Vezi laboratoarele
+          </Button>
+        </EmptyContent>
+      </Empty>
+    );
+  }
+
+  return (
+    <>
+      {/* desktop: table (prototype 05 / 12) */}
+      <Card className="hidden px-6 py-2 md:flex">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-b-2 border-foreground hover:bg-transparent">
+              <TableHead>Laborator</TableHead>
+              <TableHead>Data</TableHead>
+              <TableHead>Interval</TableHead>
+              <TableHead>Persoane</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Acțiuni</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.items.map((reservation) => (
+              <TableRow key={reservation.id}>
+                <TableCell className="py-4">
+                  <p className="font-bold">
+                    {reservation.laboratory.code} –{" "}
+                    {reservation.laboratory.name}
+                  </p>
+                  <Note reservation={reservation} />
+                </TableCell>
+                <TableCell>{formatRequestDay(reservation.start_at)}</TableCell>
+                <TableCell>
+                  {formatRequestTime(reservation.start_at, reservation.end_at)}
+                </TableCell>
+                <TableCell>{reservation.participants}</TableCell>
+                <TableCell>
+                  <StatusBadge status={reservation.status} />
+                </TableCell>
+                <TableCell>
+                  <CalendarButton reservation={reservation} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+
+      {/* mobile: cards (prototype 05m / 12m) */}
+      <ul className="flex flex-col gap-3 md:hidden">
+        {data.items.map((reservation) => (
+          <li key={reservation.id}>
+            <Card size="sm">
+              <CardHeader className="flex items-start justify-between gap-3">
+                <CardTitle className="font-black uppercase">
+                  {reservation.laboratory.code} – {reservation.laboratory.name}
+                </CardTitle>
+                <StatusBadge status={reservation.status} />
+              </CardHeader>
+              <CardContent className="flex flex-col gap-1">
+                <p className="text-sm text-muted-foreground">
+                  {formatRequestDay(reservation.start_at)} ·{" "}
+                  {formatRequestTime(reservation.start_at, reservation.end_at)}{" "}
+                  · {reservation.participants} pers.
+                </p>
+                <Note reservation={reservation} />
+              </CardContent>
+              <CardFooter className="pb-3">
+                <CalendarButton reservation={reservation} />
+              </CardFooter>
+            </Card>
+          </li>
+        ))}
+      </ul>
+
+      {data.pages > 1 && (
+        <PageNav page={page} pages={data.pages} onPageChange={setPage} />
+      )}
+    </>
+  );
+}
+
+// "Rezervările mele" (prototype 05 / 05m; 12 / 12m for professors)
+export function MyBookings() {
+  const { ready, user } = useRequireAuth();
+  const [period, setPeriod] = useState<ReservationPeriod>("upcoming");
+
+  // count for the "Viitoare (n)" tab, whichever tab is open (same query as the list's first page)
+  const upcoming = useQuery({
+    queryKey: [...myReservationsKey, { period: "upcoming", page: 1 }],
+    queryFn: () =>
+      fetchMyReservations({ period: "upcoming", pageSize: PAGE_SIZE }),
+    enabled: ready,
+  });
+
+  if (!ready || !user) {
+    return <div className="flex-1" aria-busy="true" />;
+  }
+
+  const triggerClass =
+    "flex-none px-0 text-sm font-black tracking-wider uppercase after:bg-brand data-active:text-foreground";
+
+  return (
+    <>
+      <AppHeader user={user} active="/bookings" />
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-10">
+        <div className="animate-enter">
+          <p className="eyebrow">Contul meu</p>
+          <h1 className="mt-2 heading-display text-4xl sm:text-5xl">
+            Rezervările mele
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            {user.role === "STUDENT"
+              ? "Cererile tale și răspunsul profesorului."
+              : "Rezervările tale și cererile trimise."}
+          </p>
+        </div>
+
+        <Tabs
+          value={period}
+          onValueChange={(value) => setPeriod(value as ReservationPeriod)}
+          className="mt-8 animate-enter gap-6 delay-150"
+        >
+          <TabsList
+            variant="line"
+            className="w-full justify-start gap-8 border-b border-border"
+          >
+            <TabsTrigger value="upcoming" className={triggerClass}>
+              Viitoare{upcoming.data ? ` (${upcoming.data.total})` : ""}
+            </TabsTrigger>
+            <TabsTrigger value="past" className={triggerClass}>
+              Istoric
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="upcoming">
+            <BookingList period="upcoming" />
+          </TabsContent>
+          <TabsContent value="past">
+            <BookingList period="past" />
+          </TabsContent>
+        </Tabs>
+      </main>
+    </>
+  );
+}
