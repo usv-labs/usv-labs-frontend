@@ -22,15 +22,16 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import type { Selection } from "@/lib/availability";
-import { createReservation, isOverlap } from "@/lib/reservations";
+import {
+  createReservation,
+  isOverlap,
+  MIN_STUDENT_PARTICIPANTS,
+} from "@/lib/reservations";
 import type { Laboratory, UserRole } from "@/lib/types";
 
 import { formatLongDay, formatTimeRange } from "./format";
 
 const controlClass = "h-11 rounded-xl bg-card px-4";
-
-/** A student's request needs at least this many people (KAN-57). */
-export const MIN_STUDENT_PARTICIPANTS = 2;
 
 /** What differs between a professor's booking and a student's request. */
 const MODES = {

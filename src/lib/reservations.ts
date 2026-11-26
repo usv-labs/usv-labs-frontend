@@ -1,6 +1,9 @@
 import { ApiError, apiFetch } from "./api";
 import type { Reservation } from "./types";
 
+/** A student's request needs at least this many people (backend rule). */
+export const MIN_STUDENT_PARTICIPANTS = 2;
+
 /** Body of POST /reservations. Times are ISO strings with an offset. */
 export type ReservationInput = {
   laboratory_id: string;
@@ -41,7 +44,7 @@ const MESSAGES: [match: string, message: string][] = [
   // student requests
   [
     "a student request needs at least",
-    "O cerere de student are nevoie de cel puțin 2 participanți.",
+    `O cerere de student are nevoie de cel puțin ${MIN_STUDENT_PARTICIPANTS} participanți.`,
   ],
   [
     "ACTIVE_PENALTY",
