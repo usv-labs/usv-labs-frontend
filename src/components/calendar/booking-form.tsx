@@ -180,7 +180,10 @@ export function BookingForm({
             <FieldLabel htmlFor="booking-participants">
               Număr de persoane
             </FieldLabel>
-            <InputGroup className="h-11 rounded-xl bg-card">
+            {/* InputGroup fades itself when any child is disabled; here only
+                the − / + button at the limit is, so keep the field looking
+                active and let that button fade on its own */}
+            <InputGroup className="h-11 rounded-xl bg-card has-disabled:bg-card has-disabled:opacity-100 dark:has-disabled:bg-input/30">
               <InputGroupAddon>
                 <InputGroupButton
                   size="icon-sm"
