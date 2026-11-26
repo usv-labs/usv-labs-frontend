@@ -26,10 +26,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { rejectRequest, type ReviewRequest } from "@/lib/review-requests";
 
-import { formatRequestDay, formatRequestTime, requesterName } from "./format";
+import {
+  formatRequestDay,
+  formatRequestTime,
+  purposeText,
+  requesterName,
+} from "./format";
 
 const TITLE = "Respinge cererea";
-const DESCRIPTION = "Studentul va fi notificat, inclusiv cu motivul.";
+// no notifications yet: the student sees the reason in their bookings list
+const DESCRIPTION = "Motivul apare la student în „Rezervările mele”.";
 
 type Props = {
   /** null → closed */
@@ -122,6 +128,7 @@ function RejectForm({
       `${formatRequestDay(request.start_at)} · ${formatRequestTime(request.start_at, request.end_at)}`,
     ],
     ["Persoane", String(request.participants)],
+    ["Scop", purposeText(request.purpose)],
   ];
 
   return (
@@ -132,7 +139,7 @@ function RejectForm({
             <dt className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
               {label}
             </dt>
-            <dd>{value}</dd>
+            <dd className="break-words">{value}</dd>
           </div>
         ))}
       </dl>

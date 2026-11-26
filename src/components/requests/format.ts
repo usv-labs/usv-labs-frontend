@@ -46,6 +46,18 @@ export function formatSentAgo(iso: string, now = Date.now()) {
   return relative.format(Math.round(hours / 24), "day");
 }
 
+/** "C203 · Vi 27 nov · 10:00 – 11:00" (toasts after approve / reject) */
+export const requestSummary = (request: {
+  laboratory: { code: string };
+  start_at: string;
+  end_at: string;
+}) =>
+  `${request.laboratory.code} · ${formatRequestDay(request.start_at, false)} · ${formatRequestTime(request.start_at, request.end_at)}`;
+
+/** The student's purpose, or a note that it was left empty (it is optional). */
+export const purposeText = (purpose: string | null) =>
+  purpose?.trim() || "Fără scop precizat";
+
 /** Name to show for the student; falls back to the e-mail. */
 export const requesterName = (user: {
   display_name: string | null;
