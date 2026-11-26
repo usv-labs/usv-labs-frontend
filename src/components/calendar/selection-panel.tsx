@@ -108,8 +108,8 @@ export function SelectionPanel({
                   Alege un interval
                 </CardTitle>
                 <CardDescription>
-                  Apasă pe un interval liber din calendar. Apasă pe intervalul
-                  de lângă ca să extinzi selecția.
+                  Apasă pe un interval liber din calendar sau trage peste mai
+                  multe intervale ca să alegi o durată mai lungă.
                 </CardDescription>
               </>
             )}
