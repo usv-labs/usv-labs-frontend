@@ -167,7 +167,7 @@ function InfoCard({ laboratory }: { laboratory: LaboratoryDetail }) {
     {
       icon: MapPin,
       label: "Clădire",
-      value: `${laboratory.building}, sala ${laboratory.room}`,
+      value: `${laboratory.building} · sala ${laboratory.room}`,
     },
     {
       icon: Users,
