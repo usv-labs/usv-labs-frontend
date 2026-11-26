@@ -197,7 +197,7 @@ export function LaboratoryCalendar() {
             <div className="mt-4 flex animate-enter flex-wrap gap-2 delay-100">
               <Badge variant="outline" className="h-7 gap-1.5 bg-card px-3">
                 <MapPin />
-                Clădirea {lab.data.building} · sala {lab.data.room}
+                {lab.data.building} · sala {lab.data.room}
               </Badge>
               <Badge variant="outline" className="h-7 gap-1.5 bg-card px-3">
                 <Users />

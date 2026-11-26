@@ -121,8 +121,7 @@ export function SelectionPanel({
         <Separator />
         <p className="flex items-center gap-2 text-sm">
           <MapPin className="size-4 text-muted-foreground" />
-          {laboratory.code} · Clădirea {laboratory.building}, sala{" "}
-          {laboratory.room}
+          {laboratory.code} · {laboratory.building}, sala {laboratory.room}
         </p>
         <p className="flex items-center gap-2 text-sm">
           <Users className="size-4 text-muted-foreground" />
