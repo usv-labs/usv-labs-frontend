@@ -97,7 +97,7 @@ function InfoCard({ laboratory }: { laboratory: LaboratoryDetail }) {
     {
       icon: MapPin,
       label: "Clădire",
-      value: `${laboratory.building}, sala ${laboratory.room}`,
+      value: `${laboratory.building} · sala ${laboratory.room}`,
     },
     {
       icon: Users,
@@ -205,9 +205,8 @@ export function LaboratoryDetails() {
                   {lab.data.code} – {lab.data.name}
                 </h1>
                 <p className="text-muted-foreground">
-                  Clădirea {lab.data.building} · {lab.data.capacity} locuri ·
-                  Program {hhmm(lab.data.open_time)} –{" "}
-                  {hhmm(lab.data.close_time)}
+                  {lab.data.building} · {lab.data.capacity} locuri · Program{" "}
+                  {hhmm(lab.data.open_time)} – {hhmm(lab.data.close_time)}
                 </p>
                 <TodayStatus laboratoryId={lab.data.id} />
               </div>

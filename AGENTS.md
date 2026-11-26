@@ -44,7 +44,9 @@ UI primitives, lucide icons), pnpm. Backend: FastAPI at `NEXT_PUBLIC_API_URL`
 
 ## Git
 
-- Commit messages follow Conventional Commits: `<type>(<scope>): <description>`,
+- Commit messages start with the Jira key from the branch name, then follow
+  Conventional Commits: `<JIRA-KEY> <type>(<scope>): <description>`, e.g.
+  `KAN-71 feat(calendar): select a longer interval by dragging over the slots`;
   types `feat` / `fix` / `style` / `refactor` / `docs` / `chore`, description in
   English, imperative, lowercase, no trailing period. Details in README → Git workflow.
 - Branches are named after the Jira task: `<JIRA-KEY>-<short-description>`.

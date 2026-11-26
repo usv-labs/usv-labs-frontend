@@ -108,8 +108,8 @@ export function SelectionPanel({
                   Alege un interval
                 </CardTitle>
                 <CardDescription>
-                  Apasă pe un interval liber din calendar. Apasă pe intervalul
-                  de lângă ca să extinzi selecția.
+                  Apasă pe un interval liber din calendar sau trage peste mai
+                  multe intervale ca să alegi o durată mai lungă.
                 </CardDescription>
               </>
             )}
@@ -121,8 +121,7 @@ export function SelectionPanel({
         <Separator />
         <p className="flex items-center gap-2 text-sm">
           <MapPin className="size-4 text-muted-foreground" />
-          {laboratory.code} · Clădirea {laboratory.building}, sala{" "}
-          {laboratory.room}
+          {laboratory.code} · {laboratory.building} · sala {laboratory.room}
         </p>
         <p className="flex items-center gap-2 text-sm">
           <Users className="size-4 text-muted-foreground" />
