@@ -114,11 +114,15 @@ commit again.
 - **Branches** are named after the Jira task: `<JIRA-KEY>-<short-description>`,
   e.g. `KAN-51-laboratories-page`. Branch off an up-to-date `main`, open a pull
   request, get a review from a teammate, then merge.
-- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+- **Commits** start with the Jira key of the task (taken from the branch name,
+  `KAN-71-drag-select` → `KAN-71`), then follow
+  [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 
   ```
-  <type>(<optional scope>): <short description>
+  <JIRA-KEY> <type>(<optional scope>): <short description>
   ```
+
+  On GitHub the `KAN-…` key links to the Jira task (repository autolink).
 
   | Type       | Use for                                                 |
   | ---------- | ------------------------------------------------------- |
@@ -133,7 +137,7 @@ commit again.
   Description in English, imperative, lowercase, no trailing period:
 
   ```
-  feat(laboratories): add laboratories list page
-  style(ui): match button colors to the prototype
-  chore: add shadcn card component
+  KAN-71 feat(calendar): select a longer interval by dragging over the slots
+  KAN-51 feat(laboratories): add laboratories list page
+  KAN-56 chore(ui): add shadcn toast
   ```

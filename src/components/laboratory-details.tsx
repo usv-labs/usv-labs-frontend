@@ -1,12 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Box, CalendarDays, Clock, Images, MapPin, Users } from "lucide-react";
+import { CalendarDays, Clock, MapPin, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useState } from "react";
 
 import { AppHeader } from "@/components/app-header";
-import { LabIllustration } from "@/components/lab-illustration";
+import { EquipmentCard, LabTour } from "@/components/laboratory-equipment";
 import { LoadError, NoResults } from "@/components/list-states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,9 +16,7 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api";
 import { useRequireAuth } from "@/lib/auth";
@@ -93,81 +92,12 @@ function CalendarButton({ laboratoryId }: { laboratoryId: string }) {
   );
 }
 
-/** 3D tour and photos are NICE TO HAVE: only a placeholder in the MVP. */
-function TourPlaceholder() {
-  return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <div className="flex gap-2 border-b px-4 py-3">
-        <Badge variant="brand" className="h-7 gap-1.5 px-3">
-          <Box />
-          Tur 3D
-        </Badge>
-        <Badge variant="outline" className="h-7 gap-1.5 px-3">
-          <Images />
-          Fotografii
-        </Badge>
-      </div>
-      <div className="flex flex-col items-center gap-4 bg-muted/40 px-6 py-10">
-        <LabIllustration className="w-56 max-w-full sm:w-72" />
-        <p className="text-center text-sm text-muted-foreground">
-          Turul 3D și fotografiile laboratorului vor fi disponibile în curând.
-        </p>
-      </div>
-    </Card>
-  );
-}
-
-function EquipmentCard({ laboratory }: { laboratory: LaboratoryDetail }) {
-  return (
-    <Card>
-      <CardHeader>
-        <p className="eyebrow">Dotări</p>
-        <CardTitle className="font-serif text-xl font-semibold">
-          Echipamentele laboratorului
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {laboratory.equipment.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nu sunt dotări înregistrate pentru acest laborator.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {laboratory.equipment.map((item) => (
-              <li key={item.id} className="flex items-start gap-3">
-                <Badge
-                  variant="brand"
-                  className="h-7 min-w-12 font-black tabular-nums"
-                >
-                  {item.quantity}×
-                </Badge>
-                <div className="min-w-0">
-                  <p className="font-semibold">{item.name}</p>
-                  {item.description && (
-                    <p className="text-sm text-muted-foreground">
-                      {item.description}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-        <Separator />
-        <p className="text-xs text-muted-foreground">
-          Echipamentele sunt doar informative; se rezervă tot laboratorul.
-        </p>
-      </CardContent>
-    </Card>
-  );
-}
-
 function InfoCard({ laboratory }: { laboratory: LaboratoryDetail }) {
   const rows = [
     {
       icon: MapPin,
       label: "Clădire",
-      value: `${laboratory.building}, sala ${laboratory.room}`,
+      value: `${laboratory.building} · sala ${laboratory.room}`,
     },
     {
       icon: Users,
@@ -209,6 +139,8 @@ function InfoCard({ laboratory }: { laboratory: LaboratoryDetail }) {
 export function LaboratoryDetails() {
   const { id } = useParams<{ id: string }>();
   const { ready, user } = useRequireAuth();
+  // equipment highlighted from its dot on the drawing or from the list
+  const [activeEquipment, setActiveEquipment] = useState<number | null>(null);
 
   const lab = useQuery({
     queryKey: [...laboratoriesKey, id],
@@ -273,9 +205,8 @@ export function LaboratoryDetails() {
                   {lab.data.code} – {lab.data.name}
                 </h1>
                 <p className="text-muted-foreground">
-                  Clădirea {lab.data.building} · {lab.data.capacity} locuri ·
-                  Program {hhmm(lab.data.open_time)} –{" "}
-                  {hhmm(lab.data.close_time)}
+                  {lab.data.building} · {lab.data.capacity} locuri · Program{" "}
+                  {hhmm(lab.data.open_time)} – {hhmm(lab.data.close_time)}
                 </p>
                 <TodayStatus laboratoryId={lab.data.id} />
               </div>
@@ -285,9 +216,17 @@ export function LaboratoryDetails() {
             </div>
 
             <div className="mt-8 grid animate-enter items-start gap-6 delay-150 lg:grid-cols-[minmax(0,1fr)_380px]">
-              <TourPlaceholder />
+              <LabTour
+                equipment={lab.data.equipment}
+                active={activeEquipment}
+                onActiveChange={setActiveEquipment}
+              />
               <div className="flex flex-col gap-6">
-                <EquipmentCard laboratory={lab.data} />
+                <EquipmentCard
+                  equipment={lab.data.equipment}
+                  active={activeEquipment}
+                  onActiveChange={setActiveEquipment}
+                />
                 <InfoCard laboratory={lab.data} />
               </div>
             </div>

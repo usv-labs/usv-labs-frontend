@@ -1,10 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   addDays,
+  canSelect,
   isInside,
   isoDate,
   isSelectable,
@@ -67,6 +68,36 @@ function DayColumn({
   const runs = mergeRuns(slots);
   const selectionRow = selection ? rowOf(selection.start) : -1;
 
+  // drag to select: press on a free slot, move over the others in this day
+  const drag = useRef<{ anchor: TimeSlot; moved: boolean } | null>(null);
+  useEffect(() => {
+    const stop = () => {
+      // let the click that follows a drag see `moved`, then forget the drag
+      setTimeout(() => (drag.current = null));
+    };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+  }, []);
+
+  const dragOver = (slot: TimeSlot) => {
+    const current = drag.current;
+    if (!current || current.anchor.start_at === slot.start_at) return;
+    const [first, last] =
+      current.anchor.start_at < slot.start_at
+        ? [current.anchor, slot]
+        : [slot, current.anchor];
+    const start = new Date(first.start_at);
+    const end = new Date(last.end_at);
+    // stops at a booked or past slot: keep the last valid range
+    if (!canSelect(slots, start, end, now)) return;
+    current.moved = true;
+    onSelect({ start, end });
+  };
+
   // the "now" line, only on today's column and inside opening hours
   const first = slots.length ? new Date(slots[0].start_at) : null;
   const nowOffset = first
@@ -76,7 +107,10 @@ function DayColumn({
 
   return (
     <div
-      className={cn("relative border-l", isToday && "bg-brand/[0.03]")}
+      className={cn(
+        "relative border-l select-none",
+        isToday && "bg-brand/[0.03]",
+      )}
       style={{ height: slots.length * ROW }}
     >
       {/* hour lines */}
@@ -120,7 +154,17 @@ function DayColumn({
             type="button"
             disabled={!enabled}
             aria-label={`${formatWeekday(start)} ${formatTime(start)}`}
-            onClick={() => onSelect(nextSelection(selection, slot))}
+            onPointerDown={(event) => {
+              // touch keeps tap-to-select so the page can still scroll
+              if (!enabled || event.pointerType === "touch") return;
+              if (event.button !== 0) return;
+              drag.current = { anchor: slot, moved: false };
+            }}
+            onPointerEnter={() => dragOver(slot)}
+            onClick={() => {
+              if (drag.current?.moved) return; // the drag already selected
+              onSelect(nextSelection(selection, slot));
+            }}
             className={cn(
               "group/slot absolute inset-x-0 z-10 flex items-start justify-end px-2 pt-1 outline-none",
               enabled
