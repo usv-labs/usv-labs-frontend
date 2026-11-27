@@ -34,6 +34,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { toast } from "@/components/ui/toast";
 import { useRequireAuth } from "@/lib/auth";
 import {
   approveRequest,
@@ -46,12 +47,30 @@ import {
   formatRequestDay,
   formatRequestTime,
   formatSentAgo,
+  purposeText,
   requesterInitials,
   requesterName,
+  requestSummary,
 } from "./format";
 import { RejectRequestDialog } from "./reject-request-dialog";
 
 const PAGE_SIZE = 20;
+
+/** What the student wants the lab for (optional in the request form). */
+function Purpose({ purpose }: { purpose: string | null }) {
+  return (
+    // table cells don't wrap: cap the width so a long purpose wraps (2 lines max)
+    <p
+      title={purpose?.trim() || undefined}
+      className="mt-1 line-clamp-2 max-w-80 text-sm break-words whitespace-normal"
+    >
+      <span className="text-muted-foreground">Scop: </span>
+      <span className={purpose?.trim() ? "" : "text-muted-foreground italic"}>
+        {purposeText(purpose)}
+      </span>
+    </p>
+  );
+}
 
 function RequesterAvatar({
   request,
@@ -128,7 +147,14 @@ export function PendingRequests() {
 
   const approve = useMutation({
     mutationFn: (request: ReviewRequest) => approveRequest(request.id),
-    onSuccess: refresh,
+    onSuccess: (_data, request) => {
+      toast.add({
+        type: "success",
+        title: "Cerere aprobată",
+        description: requestSummary(request),
+      });
+      return refresh();
+    },
     // e.g. approved by another professor meanwhile: show the fresh list
     onError: () =>
       queryClient.invalidateQueries({ queryKey: reviewRequestsKey }),
@@ -265,6 +291,7 @@ export function PendingRequests() {
                           <p className="text-muted-foreground">
                             {request.laboratory.name}
                           </p>
+                          <Purpose purpose={request.purpose} />
                         </TableCell>
                         <TableCell>
                           <p className="font-bold">
@@ -320,6 +347,7 @@ export function PendingRequests() {
                             )}{" "}
                             · {request.participants} persoane
                           </p>
+                          <Purpose purpose={request.purpose} />
                         </div>
                       </CardContent>
                       <CardFooter>
@@ -349,6 +377,13 @@ export function PendingRequests() {
         request={toReject}
         onClose={() => setToReject(null)}
         onRejected={async () => {
+          if (toReject) {
+            toast.add({
+              type: "success",
+              title: "Cerere respinsă",
+              description: requestSummary(toReject),
+            });
+          }
           setToReject(null);
           await refresh();
         }}
