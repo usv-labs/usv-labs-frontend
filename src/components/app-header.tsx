@@ -36,7 +36,7 @@ type NavItem = {
 function navFor(user: User, pendingCount?: number): NavItem[] {
   const items: NavItem[] = [
     { href: "/labs", label: "Laboratoare", enabled: true },
-    { href: "/bookings", label: "Rezervările mele", enabled: false },
+    { href: "/bookings", label: "Rezervările mele", enabled: true },
   ];
   if (user.role === "PROFESSOR") {
     items.push({
