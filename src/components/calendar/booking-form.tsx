@@ -22,6 +22,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import type { Selection } from "@/lib/availability";
+import { myReservationsKey } from "@/lib/my-reservations";
 import {
   createReservation,
   isOverlap,
@@ -121,6 +122,8 @@ export function BookingForm({
         title: mode.successTitle,
         description: `${laboratory.code} · ${formatLongDay(booked.start)} · ${formatTimeRange(booked.start, booked.end)}${mode.successSuffix}`,
       });
+      // the new booking / request belongs in "Rezervările mele" right away
+      void queryClient.invalidateQueries({ queryKey: myReservationsKey });
       onBooked();
     },
     onError: (error) => {

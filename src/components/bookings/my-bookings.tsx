@@ -107,6 +107,8 @@ function BookingList({ period }: { period: ReservationPeriod }) {
     queryKey: [...myReservationsKey, { period, page }],
     queryFn: () => fetchMyReservations({ period, page, pageSize: PAGE_SIZE }),
     placeholderData: keepPreviousData,
+    // a professor may have answered meanwhile: always ask again when the page opens
+    refetchOnMount: "always",
   });
 
   if (isPending) return <Skeleton className="h-72 rounded-xl bg-card" />;
