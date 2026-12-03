@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { LabIllustration } from "@/components/lab-illustration";
+import { CampusView } from "@/components/campus/campus-view";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 
@@ -53,13 +53,16 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="relative flex min-h-[420px] animate-enter flex-col justify-between overflow-hidden rounded-xl bg-[#2a2a2a] p-8 text-white delay-200">
-            <p className="eyebrow">Scenă 3D</p>
-            <LabIllustration className="mx-auto w-3/5 max-w-[360px]" />
-            <div>
-              <p className="heading-display text-4xl">Laboratorul C201</p>
+          <div className="relative flex min-h-[420px] animate-enter flex-col justify-between overflow-hidden rounded-xl bg-[#2a2a2a] p-8 text-white delay-200 sm:min-h-[520px]">
+            <CampusView className="absolute inset-0" />
+            <p className="pointer-events-none relative eyebrow">Scenă 3D</p>
+            <div className="pointer-events-none relative">
+              <p className="heading-display text-3xl sm:text-4xl">
+                Campusul USV
+              </p>
               <p className="mt-2 text-sm text-white/60">
-                Model 3D (Blender → glTF) · rotește cu mouse-ul
+                <span className="hidden sm:inline">Rotește cu mouse-ul · </span>
+                Punctele roșii au laboratoare
               </p>
             </div>
           </div>
