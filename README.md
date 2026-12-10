@@ -88,6 +88,33 @@ public/               # static files
 Add shadcn components through the CLI instead of writing them by hand; edit the
 generated files only when a design change requires it.
 
+## End-to-end tests
+
+[Playwright](https://playwright.dev/) tests in `e2e/` drive the real app in
+Chromium. They need the backend running with a seeded database (see the backend
+README); the frontend dev server on port 3000 is started automatically if it is
+not running. Nothing else may be listening on port 3000.
+
+```bash
+pnpm exec playwright install chromium   # once, downloads the browser
+pnpm test:e2e                           # run all tests (headless)
+pnpm test:e2e:ui                        # Playwright UI mode: watch each step
+pnpm test:e2e:report                    # open the HTML report of the last run
+```
+
+The seeded accounts share one dev password; if your local seed uses another
+one, pass it as `E2E_PASSWORD` (PowerShell: `$env:E2E_PASSWORD="..."`).
+
+- One file per scenario, named after what it checks (`direct-booking.spec.ts`),
+  with the Jira key in a comment at the top.
+- Shared helpers live in `e2e/helpers/`: `loginAs(page, "professor")`,
+  `openLabCalendar(page, "C201")`, `findFreeRun` / `dragSelect` for the
+  calendar.
+- Tests book real slots, so they look for free ones instead of assuming a
+  fixed time; reseed the database (`uv run python -m scripts.seed --reset`)
+  when you want a clean start.
+- When a test fails, the HTML report has a screenshot, a video and a trace.
+
 ## Coding style
 
 [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html),
