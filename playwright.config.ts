@@ -24,7 +24,15 @@ export default defineConfig({
     locale: "ro-RO",
     timezoneId: "Europe/Bucharest",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    // logs in once and saves the sessions (see e2e/auth.setup.ts)
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
+      dependencies: ["setup"],
+    },
+  ],
   webServer: {
     command: "pnpm dev",
     url: "http://localhost:3000",
