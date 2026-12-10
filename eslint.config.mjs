@@ -18,6 +18,9 @@ const eslintConfig = defineConfig([
     // Agent skills (not part of the app):
     ".agents/**",
     ".claude/**",
+    // Playwright output:
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

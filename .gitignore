@@ -44,3 +44,9 @@ next-env.d.ts
 # agent skills: reinstalled from skills-lock.json
 /.agents/
 /.claude/skills/
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
