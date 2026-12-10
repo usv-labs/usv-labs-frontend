@@ -107,9 +107,16 @@ one, pass it as `E2E_PASSWORD` (PowerShell: `$env:E2E_PASSWORD="..."`).
 
 - One file per scenario, named after what it checks (`direct-booking.spec.ts`),
   with the Jira key in a comment at the top.
-- Shared helpers live in `e2e/helpers/`: `loginAs(page, "professor")`,
-  `openLabCalendar(page, "C201")`, `findFreeRun` / `dragSelect` for the
-  calendar.
+- **Logging in:** `e2e/auth.setup.ts` logs in once per run (professor and
+  student) and saves the sessions. A test file starts logged in with
+  `test.use({ storageState: STORAGE_STATE.professor })`. Do not log in in
+  every test: the backend allows only 20 logins per minute per IP.
+- Shared helpers live in `e2e/helpers/`:
+  - `calendar.ts`: `openLabCalendar(page, "C201")`, `findFreeRun(page, n)`
+    (free slots from tomorrow on), `dragSelect` / `drag`, `slot`.
+  - `api.ts`: prepare or check data without clicking, e.g.
+    `book(request, "otherProfessor", {...})`, `myUpcoming(request, "professor")`.
+  - `lists.ts`: `findRow(page, text)` pages through a paginated list.
 - Tests book real slots, so they look for free ones instead of assuming a
   fixed time; reseed the database (`uv run python -m scripts.seed --reset`)
   when you want a clean start.
