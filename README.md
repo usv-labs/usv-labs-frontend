@@ -91,9 +91,11 @@ generated files only when a design change requires it.
 ## End-to-end tests
 
 [Playwright](https://playwright.dev/) tests in `e2e/` drive the real app in
-Chromium. They need the backend running with a seeded database (see the backend
-README); the frontend dev server on port 3000 is started automatically if it is
-not running. Nothing else may be listening on port 3000.
+Chromium, in **production mode**: Playwright starts the backend (uvicorn
+without auto-reload, from `../server`, or `E2E_SERVER_DIR`) and the frontend
+(`next build` + `next start` on port 3000). Only the database must be running
+and seeded (see the backend README). Servers already running are reused, so
+port 3000 must be free, or hold a server you want to test.
 
 ```bash
 pnpm exec playwright install chromium   # once, downloads the browser
@@ -102,15 +104,29 @@ pnpm test:e2e:ui                        # Playwright UI mode: watch each step
 pnpm test:e2e:report                    # open the HTML report of the last run
 ```
 
+While writing a test, `E2E_DEV=1` uses `pnpm dev` instead of a fresh build
+(PowerShell: `$env:E2E_DEV=1`).
+
 The seeded accounts share one dev password; if your local seed uses another
 one, pass it as `E2E_PASSWORD` (PowerShell: `$env:E2E_PASSWORD="..."`).
 
 - One file per scenario, named after what it checks (`direct-booking.spec.ts`),
   with the Jira key in a comment at the top.
+- **Parallel:** test files run in parallel (4 workers); tests inside a file
+  run in order. A file that books uses **its own lab** (C201 direct booking,
+  C203 requests, A118 / B112 / D104 / E012 the data-driven bookings), so two
+  workers never compete for the same slot. Checks through the API filter by
+  lab (`myReservationsAt`), since other workers book at the same time.
+- **Data-driven:** `login.spec.ts` and `booking-labs.spec.ts` run the same
+  steps for each row of a table (accounts, wrong inputs, labs); they opt in
+  to running their rows in parallel with
+  `test.describe.configure({ mode: "parallel" })`.
 - **Logging in:** `e2e/auth.setup.ts` logs in once per run (professor and
   student) and saves the sessions. A test file starts logged in with
-  `test.use({ storageState: STORAGE_STATE.professor })`. Do not log in in
-  every test: the backend allows only 20 logins per minute per IP.
+  `test.use({ storageState: STORAGE_STATE.professor })`, and the API helpers
+  reuse those tokens. Do not log in in every test: the backend allows only 20
+  logins per minute per IP (a full run makes about 11, so wait a minute
+  between two runs).
 - Shared helpers live in `e2e/helpers/`:
   - `calendar.ts`: `openLabCalendar(page, "C201")`, `findFreeRun(page, n)`
     (free slots from tomorrow on), `dragSelect` / `drag`, `slot`.
