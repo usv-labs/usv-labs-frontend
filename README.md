@@ -107,6 +107,10 @@ pnpm test:e2e:report                    # open the HTML report of the last run
 While writing a test, `E2E_DEV=1` uses `pnpm dev` instead of a fresh build
 (PowerShell: `$env:E2E_DEV=1`).
 
+`E2E_DEMO=1` records a demo: one worker, slowed down, a video of every test
+(also the extra windows a test opens) with the cursor, the clicks and the
+current step on screen. The videos are in `test-results/`.
+
 The seeded accounts share one dev password; if your local seed uses another
 one, pass it as `E2E_PASSWORD` (PowerShell: `$env:E2E_PASSWORD="..."`).
 

@@ -10,8 +10,12 @@ import { defineConfig, devices } from "@playwright/test";
  * - backend: uvicorn without auto-reload, from E2E_SERVER_DIR (the backend
  *   repo, `../server` by default).
  * Servers that are already running are reused.
+ *
+ * E2E_DEMO=1 records a demo: one worker, slowed down, a video of every test
+ * with the cursor, the clicks and the current step shown on screen.
  */
 const dev = !!process.env.E2E_DEV;
+const demo = !!process.env.E2E_DEMO;
 const serverDir = process.env.E2E_SERVER_DIR ?? "../server";
 
 export default defineConfig({
@@ -19,17 +23,31 @@ export default defineConfig({
   // test files run in parallel; tests inside a file run in order, unless
   // the file opts in (data-driven files). Files that book use their own lab.
   fullyParallel: false,
-  workers: process.env.CI ? 2 : 4,
+  workers: demo ? 1 : process.env.CI ? 2 : 4,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  timeout: 60_000,
+  timeout: demo ? 180_000 : 60_000,
   expect: { timeout: 10_000 },
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
     // evidence when a test fails (also shown in the HTML report)
     screenshot: "only-on-failure",
-    video: "retain-on-failure",
+    video: demo
+      ? {
+          mode: "on",
+          size: { width: 1280, height: 720 },
+          show: {
+            actions: {
+              duration: 900,
+              position: "top-right",
+              cursor: "pointer",
+            },
+            test: { level: "step", position: "bottom" },
+          },
+        }
+      : "retain-on-failure",
+    launchOptions: { slowMo: demo ? 300 : 0 },
     trace: "retain-on-failure",
     locale: "ro-RO",
     timezoneId: "Europe/Bucharest",
@@ -50,7 +68,7 @@ export default defineConfig({
       cwd: serverDir,
       url: "http://127.0.0.1:8000/",
       reuseExistingServer: true,
-      timeout: 60_000,
+      timeout: demo ? 180_000 : 60_000,
     },
     {
       name: "Next",

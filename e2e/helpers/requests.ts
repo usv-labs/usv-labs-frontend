@@ -1,4 +1,11 @@
-import type { APIRequestContext, Browser, Page } from "@playwright/test";
+import { basename } from "node:path";
+
+import {
+  type APIRequestContext,
+  type Browser,
+  type Page,
+  test,
+} from "@playwright/test";
 
 import type { Account } from "./accounts";
 import { apiToken, bucharestTime, labId } from "./api";
@@ -42,6 +49,15 @@ export async function pageWithSession(
   browser: Browser,
   storageState: string,
 ): Promise<Page> {
-  const context = await browser.newContext({ storageState });
+  // Playwright records only the pages it opens itself: in a demo run
+  // (E2E_DEMO=1) record these too, one folder per user, e.g. video-student
+  const who = basename(storageState, ".json");
+  const recordVideo = process.env.E2E_DEMO
+    ? {
+        dir: test.info().outputPath(`video-${who}`),
+        size: { width: 1280, height: 720 },
+      }
+    : undefined;
+  const context = await browser.newContext({ storageState, recordVideo });
   return context.newPage();
 }
