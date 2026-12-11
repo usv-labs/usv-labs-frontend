@@ -22,8 +22,13 @@ export async function findRow(page: Page, text: string): Promise<Locator> {
       .getByText(/^Pagina \d+ din \d+$/)
       .filter({ visible: true });
     const current = await pageLabel.textContent();
+    // the label changes at once, the rows only when the next page has loaded
+    // (the previous page stays on screen meanwhile): wait for both
+    const firstRow = page.getByRole("row").nth(1); // 0 is the header
+    const firstText = await firstRow.textContent();
     await next.click();
     await expect(pageLabel).not.toHaveText(current ?? "");
+    await expect(firstRow).not.toHaveText(firstText ?? "");
   }
   throw new Error(`No row containing "${text}" on any page`);
 }
