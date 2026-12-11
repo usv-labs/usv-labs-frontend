@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { book, bucharestTime, myUpcoming } from "./helpers/api";
+import { book, myReservationsAt } from "./helpers/api";
 import {
   addMinutes,
   drag,
@@ -149,11 +149,12 @@ test.describe("Rezervare directă (profesor)", () => {
     });
 
     await test.step("profesorul nu are nicio rezervare pe interval", async () => {
-      const start = new Date(bucharestTime(run.date, run.times[0])).getTime();
-      const mine = await myUpcoming(request, "professor");
-      expect(
-        mine.filter((r) => new Date(r.start_at).getTime() === start),
-      ).toHaveLength(0);
+      const mine = await myReservationsAt(request, "professor", {
+        lab: LAB,
+        date: run.date,
+        time: run.times[0],
+      });
+      expect(mine).toHaveLength(0);
     });
   });
 
@@ -164,7 +165,6 @@ test.describe("Rezervare directă (profesor)", () => {
     const run = await findFreeRun(page, 1);
     const participants = page.getByRole("spinbutton", { name: "Participanți" });
     const submit = page.getByRole("button", { name: "Rezervă", exact: true });
-    const before = (await myUpcoming(request, "professor")).length;
 
     await test.step("selectează un interval", async () => {
       await slot(page, run.day, run.times[0]).click();
@@ -189,7 +189,12 @@ test.describe("Rezervare directă (profesor)", () => {
     });
 
     await test.step("nu s-a creat nicio rezervare", async () => {
-      expect(await myUpcoming(request, "professor")).toHaveLength(before);
+      const mine = await myReservationsAt(request, "professor", {
+        lab: LAB,
+        date: run.date,
+        time: run.times[0],
+      });
+      expect(mine).toHaveLength(0);
     });
   });
 
