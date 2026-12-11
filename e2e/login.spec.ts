@@ -74,6 +74,16 @@ const INVALID = [
       .join(""),
   },
   { case: "câmpuri goale", identifier: "", password: "" },
+  {
+    case: "injecție SQL în ambele câmpuri",
+    identifier: "' OR '1'='1' --",
+    password: "' OR '1'='1",
+  },
+  {
+    case: "e-mail corect, dar cu domeniul greșit",
+    identifier: "andrei.ionescu@student.usv.ro",
+    password: PASSWORD,
+  },
 ];
 
 async function submitLogin(page: Page, identifier: string, password: string) {

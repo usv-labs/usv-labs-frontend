@@ -153,9 +153,12 @@ export async function drag(
   // an occupied target is not a button: count without waiting for it
   const last = slot(page, day, toTime);
   const lastExists = (await last.count()) > 0;
-  // the grid scrolls: both ends must be on screen for the mouse to reach them
+  // the grid scrolls: both ends must be on screen for the mouse to reach
+  // them. Centre the start slot, so a short drag down always fits.
   if (lastExists) await last.scrollIntoViewIfNeeded();
-  await first.scrollIntoViewIfNeeded();
+  await first.evaluate((el) =>
+    el.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
   const from = await first.boundingBox();
   if (!from) throw new Error("Start slot is not visible");
   // with no element to aim at, move down one slot height per 30 minutes

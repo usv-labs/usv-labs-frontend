@@ -71,6 +71,37 @@ export async function apiToken(request: APIRequestContext, account: Account) {
   return token;
 }
 
+/**
+ * A raw API call as `account` (or with no token / a given token), for tests
+ * that check what the backend refuses. Returns the status and the detail.
+ */
+export async function apiCall(
+  request: APIRequestContext,
+  as: Account | { token: string } | null,
+  method: "GET" | "POST",
+  path: string,
+  data?: object,
+) {
+  const token =
+    as === null
+      ? null
+      : typeof as === "string"
+        ? await apiToken(request, as)
+        : as.token;
+  const response = await request.fetch(`${API}${path}`, {
+    method,
+    data,
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  const body = (await response.json().catch(() => ({}))) as {
+    detail?: unknown;
+  };
+  return {
+    status: response.status(),
+    detail: JSON.stringify(body.detail ?? ""),
+  };
+}
+
 /** Id of an active lab, found by its code. */
 export async function labId(request: APIRequestContext, code: string) {
   const cached = labIds.get(code);
