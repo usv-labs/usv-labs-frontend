@@ -5,11 +5,17 @@ import type { AccessTokenResponse } from "./types";
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
-/** Error from the backend; `message` is ready to show to the user. */
+/**
+ * Error from the backend; `message` is ready to show to the user. `code` is
+ * the backend's error code when it sent one (e.g. "LATE_CANCELLATION"), and
+ * `data` the other fields of an error object (e.g. `penalty_until`).
+ */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly code?: string,
+    readonly data: Record<string, unknown> = {},
   ) {
     super(message);
     this.name = "ApiError";
@@ -59,7 +65,7 @@ export async function apiFetch<T>(
     useAuthStore.getState().clearSession();
   }
   if (!response.ok) {
-    throw new ApiError(response.status, await errorMessage(response));
+    throw await apiError(response);
   }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
@@ -91,17 +97,30 @@ function refreshAccessToken(): Promise<boolean> {
   return refreshing;
 }
 
-/** FastAPI sends `detail` as a string, or as a list of validation errors. */
-async function errorMessage(response: Response): Promise<string> {
+/**
+ * FastAPI sends `detail` as a string, as a list of validation errors, or as
+ * an object with a `code` and a ready `message` (e.g. LATE_CANCELLATION).
+ */
+async function apiError(response: Response): Promise<ApiError> {
   try {
     const body = (await response.json()) as { detail?: unknown };
-    if (typeof body.detail === "string") return body.detail;
-    if (Array.isArray(body.detail) && body.detail.length > 0) {
-      const first = body.detail[0] as { msg?: string };
-      if (first.msg) return first.msg;
+    const { detail } = body;
+    if (typeof detail === "string") {
+      return new ApiError(response.status, detail, detail);
+    }
+    if (Array.isArray(detail) && detail.length > 0) {
+      const first = detail[0] as { msg?: string };
+      if (first.msg) return new ApiError(response.status, first.msg);
+    }
+    if (detail && typeof detail === "object") {
+      const { code, message, ...data } = detail as {
+        code?: string;
+        message?: string;
+      } & Record<string, unknown>;
+      if (message) return new ApiError(response.status, message, code, data);
     }
   } catch {
     // not JSON
   }
-  return `Eroare ${response.status}`;
+  return new ApiError(response.status, `Eroare ${response.status}`);
 }
