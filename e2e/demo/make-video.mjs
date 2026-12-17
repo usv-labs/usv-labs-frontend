@@ -65,6 +65,11 @@ const SECTIONS = [
     "Cerere de rezervare: student → profesor",
     "KAN-86 · două ferestre: studentul și profesorul",
   ],
+  [
+    "recurring-series.spec.ts",
+    "Rezervare săptămânală (profesor)",
+    "KAN-102 · o serie pe 4 săptămâni, anularea ei, o săptămână deja ocupată",
+  ],
 ];
 
 /** Captions of the extra windows a test opens (e2e/helpers/requests.ts). */
