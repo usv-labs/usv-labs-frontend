@@ -123,6 +123,12 @@ export function PasswordInput({
         <div id={requirementsId} className="flex flex-col gap-3">
           <Progress
             value={value ? (passed / PASSWORD_RULES.length) * 100 : 0}
+            // a fixed locale: the server and the browser must format the
+            // percentage the same way ("0 %"), or hydration fails
+            locale="ro-RO"
+            getAriaValueText={(percent) =>
+              value ? `${percent}, ${level.label}` : percent
+            }
             aria-label="Puterea parolei"
             className={cn("gap-1.5", level.bar)}
           >

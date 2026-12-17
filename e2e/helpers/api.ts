@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+
 import { type APIRequestContext, expect } from "@playwright/test";
 
 import { type Account, ACCOUNTS, PASSWORD } from "./accounts";
+import { STORAGE_STATE } from "./sessions";
 
 /**
  * Direct API calls, used to prepare data a test needs (another user's
@@ -10,6 +13,7 @@ const API = process.env.E2E_API_URL ?? "http://127.0.0.1:8000/api/v1";
 
 export type Reservation = {
   id: string;
+  laboratory_id: string;
   start_at: string;
   status: string;
   participants: number;
@@ -17,16 +21,46 @@ export type Reservation = {
 };
 
 /**
- * Tokens and lab ids are cached for the whole run: the backend allows only
- * 20 logins per minute per IP, and the tests would hit that limit.
+ * Tokens and lab ids are cached per worker: the backend allows only 20
+ * logins per minute per IP, and parallel workers would hit that limit.
  */
 const tokens = new Map<Account, string>();
 const labIds = new Map<string, string>();
 
-/** Access token of a seeded account (logs in once per run). */
+/** Token from a session saved by `auth.setup.ts`, if there is one. */
+function savedToken(account: Account) {
+  const file = STORAGE_STATE[account as keyof typeof STORAGE_STATE];
+  if (!file) return null;
+  try {
+    const state = JSON.parse(readFileSync(file, "utf-8")) as {
+      origins: { localStorage: { name: string; value: string }[] }[];
+    };
+    const auth = state.origins
+      .flatMap((origin) => origin.localStorage)
+      .find((item) => item.name === "usv-labs-auth");
+    if (!auth) return null;
+    return (
+      (
+        JSON.parse(auth.value) as {
+          state: { session: { accessToken: string } | null };
+        }
+      ).state.session?.accessToken ?? null
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Access token of a seeded account: from its saved session when the setup
+ * made one (no extra login), otherwise by logging in once per worker.
+ */
 export async function apiToken(request: APIRequestContext, account: Account) {
-  const cached = tokens.get(account);
-  if (cached) return cached;
+  const cached = tokens.get(account) ?? savedToken(account);
+  if (cached) {
+    tokens.set(account, cached);
+    return cached;
+  }
   const response = await request.post(`${API}/auth/login`, {
     data: { identifier: ACCOUNTS[account], password: PASSWORD },
   });
@@ -41,7 +75,8 @@ export async function apiToken(request: APIRequestContext, account: Account) {
 export async function labId(request: APIRequestContext, code: string) {
   const cached = labIds.get(code);
   if (cached) return cached;
-  const token = await apiToken(request, "admin");
+  // any logged-in user can list labs: use the saved professor session
+  const token = await apiToken(request, "professor");
   const response = await request.get(`${API}/laboratories`, {
     params: { search: code },
     headers: { Authorization: `Bearer ${token}` },
@@ -95,15 +130,39 @@ export async function book(
   });
 }
 
-/** `account`'s upcoming reservations. */
+/** All of `account`'s upcoming reservations (every page). */
 export async function myUpcoming(
   request: APIRequestContext,
   account: Account,
 ): Promise<Reservation[]> {
   const token = await apiToken(request, account);
-  const response = await request.get(`${API}/reservations`, {
-    params: { scope: "mine", period: "upcoming", page_size: 100 },
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  return ((await response.json()) as { items: Reservation[] }).items;
+  const all: Reservation[] = [];
+  for (let page = 1; ; page++) {
+    const response = await request.get(`${API}/reservations`, {
+      params: { scope: "mine", period: "upcoming", page, page_size: 100 },
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const body = (await response.json()) as {
+      items: Reservation[];
+      pages: number;
+    };
+    all.push(...body.items);
+    if (page >= body.pages) return all;
+  }
+}
+
+/**
+ * `account`'s upcoming reservations in one lab starting at `date` `time`.
+ * Filtering by lab keeps the check right while other workers book too.
+ */
+export async function myReservationsAt(
+  request: APIRequestContext,
+  account: Account,
+  slot: { lab: string; date: string; time: string },
+) {
+  const lab = await labId(request, slot.lab);
+  const start = new Date(bucharestTime(slot.date, slot.time)).getTime();
+  return (await myUpcoming(request, account)).filter(
+    (r) => r.laboratory_id === lab && new Date(r.start_at).getTime() === start,
+  );
 }

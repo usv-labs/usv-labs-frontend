@@ -18,7 +18,8 @@ import { STORAGE_STATE } from "./helpers/sessions";
  * calendar, a professor approves or rejects it from «Cereri în așteptare»,
  * and the student sees the answer in «Rezervările mele».
  */
-const LAB = "C201";
+// its own lab: test files run in parallel, C201 is used by direct-booking
+const LAB = "C203";
 const STUDENT_NAME = "Mihai Rusu";
 
 /** "10:00 – 11:00" as the lists show an interval. */
