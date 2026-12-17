@@ -40,11 +40,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRequireAuth } from "@/lib/auth";
 import {
   fetchMyReservations,
+  isCancellable,
   type MyReservation,
   myReservationsKey,
   type ReservationPeriod,
 } from "@/lib/my-reservations";
 
+import { CancelReservationDialog } from "./cancel-reservation-dialog";
 import { StatusBadge } from "./status-badge";
 
 const PAGE_SIZE = 20;
@@ -101,8 +103,33 @@ function CalendarButton({ reservation }: { reservation: MyReservation }) {
   );
 }
 
+/** «Calendar», plus «Anulează» / «Retrage cererea» while it can still be cancelled. */
+function Actions({
+  reservation,
+  onCancel,
+}: {
+  reservation: MyReservation;
+  onCancel: (reservation: MyReservation) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <CalendarButton reservation={reservation} />
+      {isCancellable(reservation) && (
+        <Button
+          variant="destructive"
+          size="pill-sm"
+          onClick={() => onCancel(reservation)}
+        >
+          {reservation.status === "PENDING" ? "Retrage cererea" : "Anulează"}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 function BookingList({ period }: { period: ReservationPeriod }) {
   const [page, setPage] = useState(1);
+  const [toCancel, setToCancel] = useState<MyReservation | null>(null);
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: [...myReservationsKey, { period, page }],
     queryFn: () => fetchMyReservations({ period, page, pageSize: PAGE_SIZE }),
@@ -178,7 +205,7 @@ function BookingList({ period }: { period: ReservationPeriod }) {
                   <StatusBadge status={reservation.status} />
                 </TableCell>
                 <TableCell>
-                  <CalendarButton reservation={reservation} />
+                  <Actions reservation={reservation} onCancel={setToCancel} />
                 </TableCell>
               </TableRow>
             ))}
@@ -206,7 +233,7 @@ function BookingList({ period }: { period: ReservationPeriod }) {
                 <Note reservation={reservation} />
               </CardContent>
               <CardFooter className="pb-3">
-                <CalendarButton reservation={reservation} />
+                <Actions reservation={reservation} onCancel={setToCancel} />
               </CardFooter>
             </Card>
           </li>
@@ -216,6 +243,11 @@ function BookingList({ period }: { period: ReservationPeriod }) {
       {data.pages > 1 && (
         <PageNav page={page} pages={data.pages} onPageChange={setPage} />
       )}
+
+      <CancelReservationDialog
+        reservation={toCancel}
+        onClose={() => setToCancel(null)}
+      />
     </>
   );
 }
