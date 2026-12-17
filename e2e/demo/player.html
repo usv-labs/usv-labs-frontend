@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="ro">
+  <!-- Demo video montage, played and recorded by make-video.mjs (pnpm test:e2e:video). -->
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --bg: #ebebe6;
+        --ink: #0a0a0a;
+        --brand: #dd323f;
+        --muted: #5c5c58;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: var(--ink);
+        font-family: "Segoe UI", Inter, Arial, sans-serif;
+      }
+      .stage {
+        position: absolute;
+        inset: 0;
+        display: none;
+      }
+      .stage.on {
+        display: block;
+      }
+      .card {
+        background: var(--bg);
+        color: var(--ink);
+        padding: 90px 110px;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .card.on {
+        display: flex;
+      }
+      .eyebrow {
+        color: var(--brand);
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-size: 20px;
+      }
+      h1 {
+        font-size: 66px;
+        line-height: 1.05;
+        font-weight: 800;
+        margin-top: 18px;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 56px;
+        line-height: 1.08;
+        font-weight: 800;
+        margin-top: 16px;
+        letter-spacing: -0.02em;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 26px;
+        margin-top: 22px;
+        line-height: 1.35;
+      }
+      .chips {
+        display: flex;
+        gap: 12px;
+        margin-top: 34px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        background: var(--ink);
+        color: #fff;
+        border-radius: 999px;
+        padding: 10px 20px;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .chip.red {
+        background: var(--brand);
+      }
+      .bar {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 10px;
+        background: var(--brand);
+        width: 0;
+      }
+      video {
+        display: block;
+      }
+      #clip video {
+        width: 1280px;
+        height: 720px;
+      }
+      .tag {
+        position: absolute;
+        left: 18px;
+        top: 16px;
+        background: rgba(10, 10, 10, 0.82);
+        color: #fff;
+        border-radius: 12px;
+        padding: 9px 14px;
+        font-size: 17px;
+        font-weight: 600;
+        max-width: 760px;
+      }
+      .tag b {
+        color: #ff8a93;
+        font-weight: 700;
+        margin-right: 8px;
+      }
+      .tag small {
+        display: block;
+        font-weight: 400;
+        opacity: 0.85;
+        font-size: 15px;
+        margin-top: 2px;
+      }
+      .pass {
+        position: absolute;
+        right: 22px;
+        bottom: 22px;
+        background: #1f9d55;
+        color: #fff;
+        border-radius: 999px;
+        padding: 10px 20px;
+        font-size: 20px;
+        font-weight: 700;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .pass.show {
+        opacity: 1;
+      }
+      .pass.bad {
+        background: var(--brand);
+      }
+      #pair {
+        background: var(--ink);
+      }
+      #pair .head {
+        color: #fff;
+        padding: 22px 26px 0;
+        height: 118px;
+      }
+      #pair .head .eyebrow {
+        font-size: 16px;
+      }
+      #pair .head h3 {
+        font-size: 28px;
+        margin-top: 8px;
+        font-weight: 700;
+      }
+      #pair .row {
+        display: flex;
+        gap: 16px;
+        padding: 0 16px;
+      }
+      #pair figure {
+        width: 616px;
+      }
+      #pair figcaption {
+        color: #fff;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      #pair figcaption span {
+        color: #ff8a93;
+      }
+      #pair video {
+        width: 616px;
+        height: 346.5px;
+        border-radius: 10px;
+        background: #222;
+      }
+      .list {
+        columns: 2;
+        column-gap: 40px;
+        margin-top: 26px;
+        font-size: 18px;
+        line-height: 1.55;
+        color: var(--ink);
+      }
+      .list li {
+        list-style: none;
+        break-inside: avoid;
+      }
+      .list li::before {
+        content: "✓ ";
+        color: #1f9d55;
+        font-weight: 800;
+      }
+      .list.api {
+        columns: 1;
+        font-size: 19px;
+        line-height: 1.5;
+      }
+      .list.api li {
+        opacity: 0.35;
+        transition: opacity 0.25s;
+      }
+      .list.api li::before {
+        content: "• ";
+        color: var(--muted);
+      }
+      .list.api li.ok {
+        opacity: 1;
+      }
+      .list.api li.ok::before {
+        content: "✓ ";
+        color: #1f9d55;
+      }
+      .list.api li.bad {
+        opacity: 1;
+        color: var(--brand);
+      }
+      .list.api li.bad::before {
+        content: "✗ ";
+        color: var(--brand);
+      }
+      .list.sum li.bad::before {
+        content: "✗ ";
+        color: var(--brand);
+      }
+      .code {
+        display: inline-block;
+        min-width: 48px;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 6px;
+        padding: 0 7px;
+        margin-right: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .list.sum {
+        columns: 1;
+        font-size: 23px;
+        line-height: 1.7;
+        margin-top: 30px;
+      }
+      .list.sum b {
+        display: inline-block;
+        min-width: 64px;
+      }
+    </style>
+  </head>
+  <body>
+    <section id="card" class="stage card"></section>
+    <section id="clip" class="stage">
+      <video muted playsinline></video>
+      <div class="tag"></div>
+      <div class="pass">✓ trecut</div>
+    </section>
+    <section id="pair" class="stage">
+      <div class="head">
+        <div class="eyebrow"></div>
+        <h3></h3>
+      </div>
+      <div class="row">
+        <figure>
+          <figcaption></figcaption>
+          <video muted playsinline></video>
+        </figure>
+        <figure>
+          <figcaption></figcaption>
+          <video muted playsinline></video>
+        </figure>
+      </div>
+      <div class="pass">✓ trecut</div>
+    </section>
+    <div class="bar" id="bar"></div>
+    <script>
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const $ = (s) => document.querySelector(s);
+      function show(id) {
+        document
+          .querySelectorAll(".stage")
+          .forEach((s) => s.classList.toggle("on", s.id === id));
+      }
+      function ready(v, src) {
+        return new Promise((res, rej) => {
+          v.onloadeddata = res;
+          v.onerror = () => rej(new Error("cannot load " + src));
+          v.src = src;
+          v.load();
+        });
+      }
+      function ended(v) {
+        return new Promise((res) => {
+          v.onended = res;
+        });
+      }
+      /** "✓ trecut" or "✗ eșuat", from the test's real result. */
+      function badge(el, status) {
+        const ok = status === "passed";
+        el.textContent = ok ? "✓ trecut" : "✗ eșuat";
+        el.classList.toggle("bad", !ok);
+        el.classList.add("show");
+      }
+
+      async function card(html, ms) {
+        const c = $("#card");
+        c.innerHTML = html;
+        show("card");
+        await sleep(ms);
+      }
+
+      async function run() {
+        const { items, summary } = await (await fetch("playlist.json")).json();
+        const total = summary.tests;
+        document.title = "demo";
+        const bar = $("#bar");
+        const progress = (k) => {
+          bar.style.width = (k / total) * 100 + "%";
+        };
+
+        await card(
+          `<div class="eyebrow">Research Resource Manager · Echipa 4 | 3144a</div>
+    <h1>Teste automate<br>end-to-end cu Playwright</h1>
+    <p class="sub">Aplicația reală, condusă ca de un utilizator: autentificare, calendar, rezervări, cereri.</p>
+    <div class="chips"><span class="chip red">Build de producție</span><span class="chip">next build + next start</span>
+    <span class="chip">API: uvicorn</span><span class="chip">4 workeri în paralel</span><span class="chip">date multiple</span><span class="chip">cazuri care trebuie refuzate</span></div>
+    <p class="sub" style="font-size:20px;margin-top:30px">În acest video testele rulează pe rând și încetinit, ca să se vadă pașii.</p>`,
+          6500,
+        );
+
+        let k = 0;
+        for (const item of items) {
+          if (item.type === "section") {
+            await card(
+              `<div class="eyebrow">${item.count} teste</div><h2>${item.title}</h2><p class="sub">${item.subtitle}</p>`,
+              3600,
+            );
+            continue;
+          }
+          if (item.type === "apilist") {
+            const rows = item.rows
+              .map((r) => {
+                const [code, ...rest] = r.title.split(": ");
+                return rest.length
+                  ? `<li><span class="code">${code}</span>${rest.join(": ")}</li>`
+                  : `<li>${r.title}</li>`;
+              })
+              .join("");
+            await card(
+              `<div class="eyebrow">${item.first}–${item.first + item.rows.length - 1}/${total} · ${item.section} · prin API</div>
+        <h2 style="font-size:40px">Backend-ul refuză, cu codul și motivul corect</h2>
+        <ul class="list api">${rows}</ul>`,
+              1000,
+            );
+            for (let i = 0; i < item.rows.length; i++) {
+              document
+                .querySelectorAll(".list.api li")
+                [i].classList.add(
+                  item.rows[i].status === "passed" ? "ok" : "bad",
+                );
+              progress(item.first + i);
+              await sleep(650);
+            }
+            await sleep(2500);
+            k += item.rows.length;
+            continue;
+          }
+          k += 1;
+          if (item.type === "clip") {
+            const v = $("#clip video");
+            await ready(v, item.src);
+            $("#clip .tag").innerHTML =
+              `<b>${k}/${total}</b>${item.section}<small>${item.title}</small>`;
+            $("#clip .pass").classList.remove("show");
+            show("clip");
+            const done = ended(v);
+            await v.play();
+            await done;
+            badge($("#clip .pass"), item.status);
+            progress(k);
+            await sleep(1100);
+          } else {
+            const [s, p] = document.querySelectorAll("#pair video");
+            const captions = document.querySelectorAll("#pair figcaption");
+            item.windows.forEach((w, i) => {
+              captions[i].innerHTML = w.label;
+            });
+            await Promise.all([
+              ready(s, item.windows[0].src),
+              ready(p, item.windows[1].src),
+            ]);
+            $("#pair .eyebrow").textContent = `${k}/${total} · ${item.section}`;
+            $("#pair h3").textContent = item.title;
+            $("#pair .pass").classList.remove("show");
+            show("pair");
+            const done = Promise.all([ended(s), ended(p)]);
+            await Promise.all([s.play(), p.play()]);
+            await done;
+            badge($("#pair .pass"), item.status);
+            progress(k);
+            await sleep(1300);
+          }
+        }
+
+        const sections = items
+          .filter((i) => i.type === "section")
+          .map(
+            (i) =>
+              `<li class="${i.passed === i.count ? "ok" : "bad"}"><b>${i.passed}/${i.count}</b> ${i.title}</li>`,
+          )
+          .join("");
+        await card(
+          `<div class="eyebrow">Rezultat</div>
+    <h2 style="font-size:52px">${summary.passed} passed · ${summary.failed} failed</h2>
+    <p class="sub" style="font-size:21px;margin-top:10px">${summary.tests} de teste + ${summary.setup} autentificări de pregătire (sesiuni salvate) · ${summary.date} · rulare normală: build de producție, 4 workeri în paralel</p>
+    <ul class="list sum">${sections}</ul>`,
+          9000,
+        );
+        window.__done = true;
+      }
+      run().catch((e) => {
+        document.body.innerHTML =
+          "<pre style='color:#fff'>" + e.stack + "</pre>";
+        window.__error = String(e);
+      });
+    </script>
+  </body>
+</html>

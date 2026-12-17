@@ -52,12 +52,16 @@ export async function pageWithSession(
   // Playwright records only the pages it opens itself: in a demo run
   // (E2E_DEMO=1) record these too, one folder per user, e.g. video-student
   const who = basename(storageState, ".json");
-  const recordVideo = process.env.E2E_DEMO
-    ? {
-        dir: test.info().outputPath(`video-${who}`),
-        size: { width: 1280, height: 720 },
-      }
-    : undefined;
+  let recordVideo;
+  if (process.env.E2E_DEMO) {
+    const dir = test.info().outputPath(`video-${who}`);
+    recordVideo = { dir, size: { width: 1280, height: 720 } };
+    // tells e2e/demo/make-video.mjs which test this window belongs to
+    await test.info().attach(`demo-window:${who}`, {
+      body: dir,
+      contentType: "text/plain",
+    });
+  }
   const context = await browser.newContext({ storageState, recordVideo });
   return context.newPage();
 }
