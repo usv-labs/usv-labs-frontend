@@ -78,7 +78,7 @@ export async function apiToken(request: APIRequestContext, account: Account) {
 export async function apiCall(
   request: APIRequestContext,
   as: Account | { token: string } | null,
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "PUT" | "PATCH",
   path: string,
   data?: object,
 ) {

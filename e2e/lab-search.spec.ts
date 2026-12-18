@@ -127,7 +127,7 @@ test.describe("Căutarea unui laborator (student)", () => {
     await search(page, "xyzqwv");
     await expect(page.getByText("Niciun laborator găsit")).toBeVisible();
     await expect(
-      page.getByText("Încearcă alt nume sau cod de sală."),
+      page.getByText("Încearcă alt nume, cod de sală sau clădire."),
     ).toBeVisible();
     await expect(labCards(page)).toHaveCount(0);
 
