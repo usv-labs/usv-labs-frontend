@@ -14,6 +14,8 @@ type AuthState = {
   session: Session | null;
   setSession: (session: Session) => void;
   setAccessToken: (accessToken: string) => void;
+  /** After the profile changes (display name), so the top bar shows it. */
+  setUser: (user: User) => void;
   clearSession: () => void;
 };
 
@@ -28,6 +30,10 @@ export const useAuthStore = create<AuthState>()(
           state.session
             ? { session: { ...state.session, accessToken } }
             : state,
+        ),
+      setUser: (user) =>
+        set((state) =>
+          state.session ? { session: { ...state.session, user } } : state,
         ),
       clearSession: () => set({ session: null }),
     }),

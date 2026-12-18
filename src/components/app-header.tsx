@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -18,7 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { logout, ROLE_LABELS } from "@/lib/auth";
+import { initialsOf, logout, nameOf, ROLE_LABELS } from "@/lib/auth";
 import { fetchPendingRequests, reviewRequestsKey } from "@/lib/review-requests";
 import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -51,16 +51,6 @@ function navFor(user: User, pendingCount?: number): NavItem[] {
     items.push({ href: "/admin/labs", label: "Administrare", enabled: true });
   }
   return items;
-}
-
-function initials(user: User) {
-  const name = user.display_name ?? user.username;
-  return name
-    .split(/[\s.]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
 }
 
 /** Black top bar of the logged-in app (prototype 02). */
@@ -142,13 +132,11 @@ export function AppHeader({ user, active }: { user: User; active: string }) {
           >
             <Avatar size="lg">
               <AvatarFallback className="bg-brand font-black text-brand-foreground">
-                {initials(user)}
+                {initialsOf(user)}
               </AvatarFallback>
             </Avatar>
             <span className="hidden flex-col leading-tight sm:flex">
-              <span className="font-bold">
-                {user.display_name ?? user.username}
-              </span>
+              <span className="font-bold">{nameOf(user)}</span>
               <span className="text-xs font-normal text-white/60">
                 {ROLE_LABELS[user.role]}
               </span>
@@ -159,10 +147,17 @@ export function AppHeader({ user, active }: { user: User; active: string }) {
             <DropdownMenuGroup>
               <DropdownMenuLabel>
                 <span className="block font-semibold text-foreground">
-                  {user.display_name ?? user.username}
+                  {nameOf(user)}
                 </span>
                 <span className="block font-normal">{user.email}</span>
               </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem render={<Link href="/profile" />}>
+                <UserRound />
+                Profil
+              </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
