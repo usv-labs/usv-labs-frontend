@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { CalendarDays, CalendarX } from "lucide-react";
+import { CalendarDays, CalendarX, Repeat } from "lucide-react";
 import Link from "next/link";
 import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import {
   formatRequestDay,
   formatRequestTime,
 } from "@/components/requests/format";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -46,8 +47,10 @@ import {
   myReservationsKey,
   type ReservationPeriod,
 } from "@/lib/my-reservations";
+import { isoWeekday } from "@/lib/recurring-series";
 
 import { CancelReservationDialog } from "./cancel-reservation-dialog";
+import { everyWeekday, SeriesList } from "./series-list";
 import { StatusBadge } from "./status-badge";
 
 const PAGE_SIZE = 20;
@@ -88,6 +91,17 @@ function Note({ reservation }: { reservation: MyReservation }) {
       {purpose}
     </p>
   ) : null;
+}
+
+/** "Serie · în fiecare marți" on a booking that is part of a weekly series. */
+function SeriesTag({ reservation }: { reservation: MyReservation }) {
+  if (!reservation.series_id) return null;
+  return (
+    <Badge variant="brand" className="mt-1">
+      <Repeat />
+      Serie · {everyWeekday(isoWeekday(new Date(reservation.start_at)))}
+    </Badge>
+  );
 }
 
 function CalendarButton({ reservation }: { reservation: MyReservation }) {
@@ -209,6 +223,7 @@ function BookingList({ period }: { period: ReservationPeriod }) {
                     {reservation.laboratory.code} –{" "}
                     {reservation.laboratory.name}
                   </p>
+                  <SeriesTag reservation={reservation} />
                   <Note reservation={reservation} />
                 </TableCell>
                 <TableCell>{formatRequestDay(reservation.start_at)}</TableCell>
@@ -245,6 +260,7 @@ function BookingList({ period }: { period: ReservationPeriod }) {
                   {formatRequestTime(reservation.start_at, reservation.end_at)}{" "}
                   · {reservation.participants} pers.
                 </p>
+                <SeriesTag reservation={reservation} />
                 <Note reservation={reservation} />
               </CardContent>
               <CardFooter className="pb-3">
@@ -329,6 +345,8 @@ export function MyBookings() {
             <BookingList period="past" />
           </TabsContent>
         </Tabs>
+
+        {user.role === "PROFESSOR" && <SeriesList />}
       </main>
     </>
   );
