@@ -1,5 +1,5 @@
 import { ApiError, apiFetch } from "./api";
-import type { Laboratory, LaboratoryDetail, Page } from "./types";
+import type { Equipment, Laboratory, LaboratoryDetail, Page } from "./types";
 
 /** Body of POST /laboratories; PATCH takes any subset of it. */
 export type LaboratoryInput = {
@@ -19,10 +19,16 @@ export const laboratoriesKey = ["laboratories"] as const;
 
 export function fetchLaboratories({
   search = "",
+  minCapacity = null,
+  equipmentIds = [],
   page = 1,
   pageSize = 12,
 }: {
   search?: string;
+  /** at least this many seats; null = any */
+  minCapacity?: number | null;
+  /** the lab must have all of them */
+  equipmentIds?: string[];
   page?: number;
   pageSize?: number;
 }) {
@@ -31,7 +37,17 @@ export function fetchLaboratories({
     page_size: String(pageSize),
   });
   if (search) params.set("search", search);
+  if (minCapacity) params.set("min_capacity", String(minCapacity));
+  // repeated, as the API expects: ?equipment_id=a&equipment_id=b
+  for (const id of equipmentIds) params.append("equipment_id", id);
   return apiFetch<Page<Laboratory>>(`/laboratories?${params}`);
+}
+
+export const equipmentKey = ["equipment"] as const;
+
+/** The equipment catalog, sorted by name (options of the labs filter). */
+export function fetchEquipment() {
+  return apiFetch<Equipment[]>("/equipment");
 }
 
 export function fetchLaboratory(id: string) {

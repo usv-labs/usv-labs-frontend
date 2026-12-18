@@ -40,6 +40,13 @@ export type Laboratory = {
 };
 
 /** One kind of equipment in a laboratory (informative, not bookable). */
+/** GET /equipment item: one kind of equipment from the catalog. */
+export type Equipment = {
+  id: string;
+  name: string;
+  description: string | null;
+};
+
 export type LaboratoryEquipment = {
   id: string;
   name: string;
