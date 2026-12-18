@@ -6,13 +6,28 @@ import { useEffect } from "react";
 import { useAuthHydrated, useAuthStore } from "@/stores/auth-store";
 
 import { ApiError, apiFetch } from "./api";
-import type { TokenResponse, UserRole } from "./types";
+import type { TokenResponse, User, UserRole } from "./types";
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   STUDENT: "Student",
   PROFESSOR: "Profesor",
   ADMIN: "Administrator",
 };
+
+/** Name shown in the app: the display name, else the username. */
+export function nameOf(user: User) {
+  return user.display_name ?? user.username;
+}
+
+/** Up to two initials for the avatar ("Mihai Rusu" → "MR"). */
+export function initialsOf(user: User) {
+  return nameOf(user)
+    .split(/[\s.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
 
 /** Username/e-mail + password login against POST /auth/login. */
 export async function login(identifier: string, password: string) {
