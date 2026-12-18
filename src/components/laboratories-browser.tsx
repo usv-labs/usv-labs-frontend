@@ -1,13 +1,18 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 
 import { AppHeader } from "@/components/app-header";
 import { LaboratoryCard } from "@/components/laboratory-card";
+import {
+  LaboratoryFilters,
+  LaboratoryFiltersDrawer,
+} from "@/components/laboratory-filters";
 import { LoadError, NoResults, PageNav } from "@/components/list-states";
+import { Button } from "@/components/ui/button";
 import {
   InputGroup,
   InputGroupAddon,
@@ -16,6 +21,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRequireAuth } from "@/lib/auth";
 import { fetchLaboratories, laboratoriesKey } from "@/lib/laboratories";
+import { useLaboratoryFilters } from "@/lib/laboratory-filters";
 import { enterItem, staggerList } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -31,17 +37,41 @@ function useDebouncedValue<T>(value: T, delayMs: number) {
 // Laboratories list (prototype 02 – Lista laboratoarelor)
 export function LaboratoriesBrowser() {
   const { ready, user } = useRequireAuth();
-  const [searchInput, setSearchInput] = useState("");
-  const [page, setPage] = useState(1);
+  // search, filters and page live in the URL (reload / shared link keep them)
+  const {
+    search: searchInput,
+    filters,
+    page,
+    activeFilters,
+    setSearch,
+    setFilters,
+    setPage,
+    clearAll,
+  } = useLaboratoryFilters();
+  // ask the API once the user stops typing
   const search = useDebouncedValue(searchInput.trim(), 300);
+  const minCapacity = useDebouncedValue(filters.minCapacity, 300);
+  const { equipmentIds } = filters;
+  const hasCriteria = searchInput.trim() !== "" || activeFilters > 0;
 
   const { data, isPending, isError, error, refetch, isPlaceholderData } =
     useQuery({
-      queryKey: [...laboratoriesKey, { search, page }],
-      queryFn: () => fetchLaboratories({ search, page }),
+      queryKey: [
+        ...laboratoriesKey,
+        { search, minCapacity, equipmentIds, page },
+      ],
+      queryFn: () =>
+        fetchLaboratories({ search, minCapacity, equipmentIds, page }),
       placeholderData: keepPreviousData,
       enabled: ready,
     });
+
+  const clearButton = (
+    <Button variant="ghost" size="pill-sm" onClick={clearAll}>
+      <X data-icon="inline-start" />
+      Șterge filtrele
+    </Button>
+  );
 
   if (!ready || !user) {
     return <div className="flex-1" aria-busy="true" />;
@@ -59,21 +89,39 @@ export function LaboratoriesBrowser() {
           Alege un laborator
         </h1>
 
-        <InputGroup className="mt-6 h-12 max-w-md animate-enter rounded-full bg-card delay-150">
-          <InputGroupAddon className="pl-4">
-            <Search />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            value={searchInput}
-            onChange={(event) => {
-              setSearchInput(event.target.value);
-              setPage(1);
-            }}
-            placeholder="Caută după nume sau sală…"
-            aria-label="Caută laboratoare"
+        <div className="mt-6 flex animate-enter flex-col gap-4 delay-150 md:flex-row md:flex-wrap md:items-end">
+          <div className="flex items-center gap-2">
+            <InputGroup className="h-12 max-w-md flex-1 rounded-full bg-card md:w-md md:flex-none">
+              <InputGroupAddon className="pl-4">
+                <Search />
+              </InputGroupAddon>
+              <InputGroupInput
+                type="search"
+                value={searchInput}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Caută după nume, sală sau clădire…"
+                aria-label="Caută laboratoare"
+              />
+            </InputGroup>
+            {/* phones: the filters open in a bottom sheet (prototype 02m) */}
+            <div className="md:hidden">
+              <LaboratoryFiltersDrawer
+                filters={filters}
+                onChange={setFilters}
+                activeFilters={activeFilters}
+                onClear={() =>
+                  setFilters({ minCapacity: null, equipmentIds: [] })
+                }
+              />
+            </div>
+          </div>
+          <LaboratoryFilters
+            filters={filters}
+            onChange={setFilters}
+            className="hidden md:grid"
           />
-        </InputGroup>
+          {hasCriteria && <div className="md:pb-1">{clearButton}</div>}
+        </div>
 
         <div className="mt-6">
           {isPending ? (
@@ -91,8 +139,14 @@ export function LaboratoriesBrowser() {
           ) : data.items.length === 0 ? (
             <NoResults
               title="Niciun laborator găsit"
-              description="Încearcă alt nume sau cod de sală."
-            />
+              description={
+                activeFilters > 0
+                  ? "Încearcă alte filtre sau alt nume, cod de sală ori clădire."
+                  : "Încearcă alt nume, cod de sală sau clădire."
+              }
+            >
+              {hasCriteria && clearButton}
+            </NoResults>
           ) : (
             <motion.div
               className={cn(

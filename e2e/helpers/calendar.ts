@@ -28,7 +28,7 @@ export type FreeRun = {
 /** Opens a lab's calendar from the labs list, like a user would. */
 export async function openLabCalendar(page: Page, code: string) {
   await page.goto("/labs");
-  await page.getByPlaceholder("Caută după nume sau sală…").fill(code);
+  await page.getByRole("searchbox", { name: "Caută laboratoare" }).fill(code);
   await page
     .getByRole("button", { name: `Detaliile laboratorului ${code}` })
     .click();
