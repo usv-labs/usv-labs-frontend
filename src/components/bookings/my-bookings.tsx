@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { CalendarDays, CalendarX } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
 
 import { AppHeader } from "@/components/app-header";
 import { LoadError, PageNav } from "@/components/list-states";
@@ -101,8 +101,22 @@ function CalendarButton({ reservation }: { reservation: MyReservation }) {
   );
 }
 
+/** Tab and page in the URL (/bookings?tab=past&page=2): reload and links keep them. */
+const PERIODS = ["upcoming", "past"] as const satisfies ReservationPeriod[];
+const bookingsParsers = {
+  tab: parseAsStringLiteral(PERIODS).withDefault("upcoming"),
+  page: parseAsInteger.withDefault(1),
+};
+
+function useBookingsUrlState() {
+  return useQueryStates(bookingsParsers);
+}
+
 function BookingList({ period }: { period: ReservationPeriod }) {
-  const [page, setPage] = useState(1);
+  const [{ page: urlPage }, setUrlState] = useBookingsUrlState();
+  const page = urlPage >= 1 ? urlPage : 1;
+  const setPage = (target: number) =>
+    setUrlState({ page: target > 1 ? target : null });
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: [...myReservationsKey, { period, page }],
     queryFn: () => fetchMyReservations({ period, page, pageSize: PAGE_SIZE }),
@@ -223,7 +237,10 @@ function BookingList({ period }: { period: ReservationPeriod }) {
 // "Rezervările mele" (prototype 05 / 05m; 12 / 12m for professors)
 export function MyBookings() {
   const { ready, user } = useRequireAuth();
-  const [period, setPeriod] = useState<ReservationPeriod>("upcoming");
+  const [{ tab: period }, setUrlState] = useBookingsUrlState();
+  // the page belongs to the open tab: another tab starts on its first page
+  const setPeriod = (tab: ReservationPeriod) =>
+    setUrlState({ tab: tab === "upcoming" ? null : tab, page: null });
 
   // count for the "Viitoare (n)" tab, whichever tab is open (same query as the list's first page)
   const upcoming = useQuery({
