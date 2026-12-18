@@ -11,6 +11,8 @@ export const ACCOUNTS = {
   professor: "andrei.ionescu",
   otherProfessor: "elena.munteanu",
   admin: "admin.laboratoare",
+  /** only the profile test changes it: other files read the shared names */
+  profileStudent: "paul.grigore",
 } as const;
 
 export type Account = keyof typeof ACCOUNTS;
